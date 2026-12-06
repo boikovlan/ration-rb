@@ -1,0 +1,34 @@
+{
+  "stores": [
+    {
+      "name": "Green",
+      "enabled": true,
+      "mode": "html",
+      "search_url": "https://green-dostavka.by/search/?q={query}",
+      "card_selector": ".product-card, [class*='ProductCard']",
+      "title_selector": ".product-card__title, [class*='title'], a",
+      "price_selector": ".product-card__price, [class*='price']",
+      "unit_selector": ".product-card__weight, [class*='weight']"
+    },
+    {
+      "name": "Евроопт",
+      "enabled": true,
+      "mode": "html",
+      "search_url": "https://edostavka.by/search?q={query}",
+      "card_selector": ".product-card, [class*='vertical_card']",
+      "title_selector": "[class*='title'], a",
+      "price_selector": "[class*='price']",
+      "unit_selector": "[class*='weight'], [class*='unit']"
+    },
+    {
+      "name": "Грошик / Emall",
+      "enabled": true,
+      "mode": "html",
+      "search_url": "https://emall.by/search?q={query}",
+      "card_selector": ".product-card, [class*='vertical_card']",
+      "title_selector": "[class*='title'], a",
+      "price_selector": "[class*='price']",
+      "unit_selector": "[class*='weight'], [class*='unit']"
+    }
+  ]
+}
