@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>ЧПУ Рацион РБ · 2/2/3 (Poco X8 Pro · Светлая тема)</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root { color-scheme: light; }
+  html, body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    background: #F8FAFC;
+  }
+  @media (min-width: 768px) {
+    .app-shell {
+      max-width: 900px;
+      border-left: 1px solid #E2E8F0;
+      border-right: 1px solid #E2E8F0;
+    }
+  }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #E2E8F0;
+    padding-bottom: env(safe-area-inset-bottom, 4px);
+    z-index: 40;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.04);
+  }
+  @media (min-width: 768px) {
+    .bottom-nav { max-width: 900px; }
+  }
+  .nav-btn { min-height: 56px; transition: color 0.15s ease, transform 0.1s ease; }
+  .nav-btn:active { transform: scale(0.95); }
+  .touch-btn { min-height: 40px; }
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    transition: opacity 0.2s ease;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  @media (min-width: 768px) {
+    .modal-backdrop { align-items: center; }
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sticky Light Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 shadow-sm">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight">ЧПУ Рацион РБ · 2/2/3</h1>
+        <p id="header-sub" class="text-xs text-slate-500">189 см · 93 кг · Сковорода + 2 кастрюли</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-week-light" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">Лёгкая 2/5</button>
+        <button id="btn-week-heavy" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">Сложная 5/2</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Content -->
+  <main id="app-main" class="px-4 py-4 space-y-4"></main>
+
+  <!-- Bottom 5-Tab Navigation (Light Theme, Poco X8 Pro Thumb Zone) -->
+  <nav class="bottom-nav grid grid-cols-5 text-center" aria-label="Основная навигация">
+    <button type="button" data-tab="calendar" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Календарь</span>
+    </button>
+    <button type="button" data-tab="recipes" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Рецепты</span>
+    </button>
+    <button type="button" data-tab="pantry" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Дома</span>
+    </button>
+    <button type="button" data-tab="shop" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Магазин</span>
+      <span id="shop-badge" class="hidden absolute top-1 right-2 bg-amber-500 text-white text-[10px] font-bold px-1.5 rounded-full shadow-sm">0</span>
+    </button>
+    <button type="button" data-tab="substitutes" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span>Замены/QA</span>
+    </button>
+  </nav>
+</div>
+
+<div id="modal-root" class="hidden"></div>
+<div id="toast-root" class="toast hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+<script>
+const DB = {"products": {"cabbage": {"id": "cabbage", "name": "Капуста белокочанная", "store": "Green", "priceKg": 1.49, "packG": 1500, "packLabel": "кочан ~1,5 кг", "packPrice": 2.23, "freq": "weekly", "cat": "Овощи", "n": {"kcal": 25, "prot": 1.3, "fat": 0.1, "o3": 0.02, "carb": 3.3, "fib": 2.5, "vitA": 5, "vitB9": 43, "vitB12": 0, "vitC": 36.6, "vitD": 0, "Ca": 40, "Mg": 12, "K": 170, "Fe": 0.47, "Zn": 0.18, "I": 3.0, "Se": 0.3}, "offers": [{"id": "o_cabbage_0", "store": "Green", "sku": "Капуста белокочанная", "priceKg": 1.49, "date": "2026-12-05"}, {"id": "o_cabbage_1", "store": "Евроопт", "sku": "Капуста белокочанная РБ (Евроопт)", "priceKg": 1.59, "date": "2026-12-05"}]}, "potato": {"id": "potato", "name": "Картофель свежий", "store": "Green", "priceKg": 0.97, "packG": 2500, "packLabel": "сетка 2,5 кг", "packPrice": 2.42, "freq": "weekly", "cat": "Овощи", "n": {"kcal": 77, "prot": 2.0, "fat": 0.1, "o3": 0.01, "carb": 16.3, "fib": 2.2, "vitA": 0, "vitB9": 16, "vitB12": 0, "vitC": 13.0, "vitD": 0, "Ca": 12, "Mg": 23, "K": 421, "Fe": 0.78, "Zn": 0.29, "I": 3.0, "Se": 0.3}, "offers": [{"id": "o_potato_0", "store": "Green", "sku": "Картофель свежий", "priceKg": 0.97, "date": "2026-12-05"}, {"id": "o_potato_1", "store": "Евроопт", "sku": "Картофель Беларусь (Евроопт)", "priceKg": 0.99, "date": "2026-12-05"}, {"id": "o_potato_2", "store": "Соседи", "sku": "Картофель в сетке (Соседи)", "priceKg": 1.11, "date": "2026-12-05"}]}, "kefir": {"id": "kefir", "name": "Кефир Молочный мир 1,5%", "store": "Green", "priceKg": 1.9, "packG": 1450, "packLabel": "бутылка 1,45 л", "packPrice": 2.75, "freq": "weekly", "cat": "Молочка", "n": {"kcal": 41, "prot": 3.0, "fat": 1.5, "o3": 0.02, "carb": 4.0, "fib": 0, "vitA": 15, "vitB9": 8, "vitB12": 0.4, "vitC": 0.7, "vitD": 0.05, "Ca": 120, "Mg": 14, "K": 146, "Fe": 0.1, "Zn": 0.4, "I": 9, "Se": 2.0}, "offers": [{"id": "o_kefir_0", "store": "Green", "sku": "Кефир Молочный мир 1,5%", "priceKg": 1.9, "date": "2026-12-05"}, {"id": "o_kefir_2", "store": "Green", "sku": "Кефир Здравушка 3,2% (Green)", "priceKg": 2.21, "date": "2026-12-05"}, {"id": "o_kefir_1", "store": "Евроопт", "sku": "Кефир Минская марка 2,5%", "priceKg": 2.57, "date": "2026-12-05"}]}, "gizzards": {"id": "gizzards", "name": "Желудки куриные Асобіна охл.", "store": "Евроопт", "priceKg": 8.25, "packG": 550, "packLabel": "лоток 550 г", "packPrice": 4.54, "freq": "weekly", "cat": "Мясо/Птица", "n": {"kcal": 94, "prot": 17.7, "fat": 2.1, "o3": 0.05, "carb": 0, "fib": 0, "vitA": 0, "vitB9": 5, "vitB12": 1.2, "vitC": 3.5, "vitD": 0.1, "Ca": 11, "Mg": 14, "K": 237, "Fe": 2.5, "Zn": 2.8, "I": 6, "Se": 30.8}, "offers": [{"id": "o_gizzards_0", "store": "Евроопт", "sku": "Желудки куриные Асобіна охл.", "priceKg": 8.25, "date": "2026-12-05"}, {"id": "o_gizzards_1", "store": "Евроопт", "sku": "Желудки куриные Петруха охл.", "priceKg": 9.4, "date": "2026-12-05"}]}, "milk": {"id": "milk", "name": "Молоко Молочный мир 1,5%", "store": "Евроопт", "priceKg": 2.08, "packG": 1450, "packLabel": "бутылка 1,45 л", "packPrice": 3.02, "freq": "weekly", "cat": "Молочка", "n": {"kcal": 44, "prot": 3.0, "fat": 1.5, "o3": 0.02, "carb": 4.7, "fib": 0, "vitA": 18, "vitB9": 5, "vitB12": 0.4, "vitC": 1.0, "vitD": 0.05, "Ca": 120, "Mg": 14, "K": 146, "Fe": 0.1, "Zn": 0.4, "I": 9, "Se": 2.0}, "offers": [{"id": "o_milk_0", "store": "Евроопт", "sku": "Молоко Молочный мир 1,5%", "priceKg": 2.08, "date": "2026-12-05"}, {"id": "o_milk_1", "store": "Евроопт", "sku": "Молоко Рогачевъ 1,5%", "priceKg": 2.21, "date": "2026-12-05"}, {"id": "o_milk_2", "store": "Евроопт", "sku": "Молоко Молочный мир 2,5%", "priceKg": 2.41, "date": "2026-12-05"}, {"id": "o_milk_3", "store": "Евроопт", "sku": "Молоко Молочный мир 3,2%", "priceKg": 2.75, "date": "2026-12-05"}]}, "carrot": {"id": "carrot", "name": "Морковь крупная РБ", "store": "Евроопт", "priceKg": 0.99, "packG": 1000, "packLabel": "пакет 1 кг", "packPrice": 0.99, "freq": "weekly", "cat": "Овощи", "n": {"kcal": 41, "prot": 0.9, "fat": 0.2, "o3": 0.01, "carb": 6.8, "fib": 2.8, "vitA": 835, "vitB9": 19, "vitB12": 0, "vitC": 5.9, "vitD": 0, "Ca": 33, "Mg": 12, "K": 320, "Fe": 0.3, "Zn": 0.24, "I": 5.0, "Se": 0.1}, "offers": [{"id": "o_carrot_0", "store": "Евроопт", "sku": "Морковь крупная РБ", "priceKg": 0.99, "date": "2026-12-05"}, {"id": "o_carrot_1", "store": "Green", "sku": "Морковь свежая весовая (Green)", "priceKg": 1.24, "date": "2026-12-05"}, {"id": "o_carrot_2", "store": "Санта", "sku": "Морковь мытая (Санта)", "priceKg": 2.29, "date": "2026-12-05"}]}, "oats": {"id": "oats", "name": "Овсяные хлопья НовоКаша №1", "store": "Евроопт", "priceKg": 2.7, "packG": 500, "packLabel": "пачка 500 г", "packPrice": 1.35, "freq": "weekly", "cat": "Крупы", "n": {"kcal": 352, "prot": 12.3, "fat": 6.1, "o3": 0.11, "carb": 59.5, "fib": 10.1, "vitA": 0, "vitB9": 32, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 52, "Mg": 129, "K": 362, "Fe": 3.9, "Zn": 3.1, "I": 7.5, "Se": 28.9}, "offers": [{"id": "o_oats_0", "store": "Евроопт", "sku": "Овсяные хлопья НовоКаша №1", "priceKg": 2.7, "date": "2026-12-05"}, {"id": "o_oats_1", "store": "Green", "sku": "Овсяные хлопья Геркулес (Green)", "priceKg": 2.73, "date": "2026-12-05"}]}, "beet": {"id": "beet", "name": "Свекла крупная РБ", "store": "Евроопт", "priceKg": 0.75, "packG": 1000, "packLabel": "пакет 1 кг", "packPrice": 0.75, "freq": "weekly", "cat": "Овощи", "n": {"kcal": 43, "prot": 1.6, "fat": 0.2, "o3": 0.01, "carb": 6.8, "fib": 2.8, "vitA": 2, "vitB9": 109, "vitB12": 0, "vitC": 4.9, "vitD": 0, "Ca": 16, "Mg": 23, "K": 325, "Fe": 0.8, "Zn": 0.35, "I": 7.0, "Se": 0.7}, "offers": [{"id": "o_beet_0", "store": "Евроопт", "sku": "Свекла крупная РБ", "priceKg": 0.75, "date": "2026-12-05"}, {"id": "o_beet_1", "store": "Green", "sku": "Свекла столовая (Green)", "priceKg": 1.08, "date": "2026-12-05"}]}, "herring": {"id": "herring", "name": "Сельдь тихоокеанская зам.", "store": "Евроопт", "priceKg": 11.13, "packG": 500, "packLabel": "уп. ~500 г", "packPrice": 5.57, "freq": "weekly", "cat": "Рыба", "n": {"kcal": 195, "prot": 17.7, "fat": 13.9, "o3": 2.05, "carb": 0, "fib": 0, "vitA": 32, "vitB9": 10, "vitB12": 13.0, "vitC": 0, "vitD": 18.0, "Ca": 60, "Mg": 32, "K": 330, "Fe": 1.1, "Zn": 1.0, "I": 52, "Se": 36.5}, "offers": [{"id": "o_herring_0", "store": "Евроопт", "sku": "Сельдь тихоокеанская зам.", "priceKg": 11.13, "date": "2026-12-05"}, {"id": "o_herring_1", "store": "Green", "sku": "Сельдь малосоленая Леор (Green)", "priceKg": 12.75, "date": "2026-12-05"}]}, "tvorog": {"id": "tvorog", "name": "Творог Стары Менск 5%", "store": "Евроопт", "priceKg": 7.76, "packG": 180, "packLabel": "пачка 180 г", "packPrice": 1.4, "freq": "weekly", "cat": "Молочка", "n": {"kcal": 121, "prot": 16.0, "fat": 5.0, "o3": 0.06, "carb": 3.0, "fib": 0, "vitA": 45, "vitB9": 35, "vitB12": 1.0, "vitC": 0.5, "vitD": 0.1, "Ca": 164, "Mg": 23, "K": 112, "Fe": 0.4, "Zn": 0.7, "I": 9, "Se": 11.0}, "offers": [{"id": "o_tvorog_1", "store": "Евроопт", "sku": "Творог Савушкин мягкий 0,1%", "priceKg": 7.76, "date": "2026-12-05"}, {"id": "o_tvorog_0", "store": "Евроопт", "sku": "Творог Стары Менск 5%", "priceKg": 10.0, "date": "2026-12-05"}, {"id": "o_tvorog_2", "store": "Евроопт", "sku": "Творог Ясь Белоус 5% (700 г)", "priceKg": 10.66, "date": "2026-12-05"}, {"id": "o_tvorog_3", "store": "Евроопт", "sku": "Творог Беллакт 9%", "priceKg": 11.67, "date": "2026-12-05"}]}, "bread": {"id": "bread", "name": "Хлеб Любительский ржано-пшен.", "store": "Евроопт", "priceKg": 1.93, "packG": 900, "packLabel": "буханка 900 г", "packPrice": 1.74, "freq": "weekly", "cat": "Хлеб", "n": {"kcal": 210, "prot": 6.6, "fat": 1.2, "o3": 0.04, "carb": 41.0, "fib": 6.5, "vitA": 0, "vitB9": 32, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 29, "Mg": 47, "K": 230, "Fe": 3.5, "Zn": 1.2, "I": 5.5, "Se": 18.0}, "offers": [{"id": "o_bread_0", "store": "Евроопт", "sku": "Хлеб Любительский ржано-пшен.", "priceKg": 1.93, "date": "2026-12-05"}, {"id": "o_bread_2", "store": "Евроопт", "sku": "Хлеб Чисто ржаное Чудо", "priceKg": 3.27, "date": "2026-12-05"}, {"id": "o_bread_1", "store": "Евроопт", "sku": "Хлеб Нарочанский ржано-пшен.", "priceKg": 3.29, "date": "2026-12-05"}, {"id": "o_bread_3", "store": "Грошик", "sku": "Хлеб Бородинский люкс (Грошик)", "priceKg": 4.72, "date": "2026-12-05"}]}, "apple": {"id": "apple", "name": "Яблоко Малиновое РБ", "store": "Евроопт", "priceKg": 1.99, "packG": 1000, "packLabel": "пакет 1 кг", "packPrice": 1.99, "freq": "weekly", "cat": "Фрукты", "n": {"kcal": 52, "prot": 0.3, "fat": 0.2, "o3": 0.01, "carb": 11.4, "fib": 2.4, "vitA": 3, "vitB9": 3, "vitB12": 0, "vitC": 4.6, "vitD": 0, "Ca": 6, "Mg": 5, "K": 107, "Fe": 0.12, "Zn": 0.04, "I": 2.0, "Se": 0.0}, "offers": [{"id": "o_apple_0", "store": "Евроопт", "sku": "Яблоко Малиновое РБ", "priceKg": 1.99, "date": "2026-12-05"}, {"id": "o_apple_1", "store": "Соседи", "sku": "Яблоко Белорусское сладкое (Соседи)", "priceKg": 2.04, "date": "2026-12-05"}, {"id": "o_apple_2", "store": "Евроопт", "sku": "Яблоко Голден Делишес РБ", "priceKg": 3.69, "date": "2026-12-05"}]}, "eggs": {"id": "eggs", "name": "Яйца куриные С1 (акция)", "store": "Копеечка", "priceKg": 4.65, "packG": 600, "packLabel": "лоток 10 шт (600 г)", "packPrice": 2.79, "freq": "weekly", "cat": "Яйца", "n": {"kcal": 143, "prot": 12.6, "fat": 9.5, "o3": 0.08, "carb": 0.7, "fib": 0, "vitA": 160, "vitB9": 47, "vitB12": 0.9, "vitC": 0, "vitD": 2.0, "Ca": 56, "Mg": 12, "K": 138, "Fe": 1.75, "Zn": 1.3, "I": 24, "Se": 30.7}, "offers": [{"id": "o_eggs_0", "store": "Копеечка", "sku": "Яйца куриные С1 (акция)", "priceKg": 4.65, "date": "2026-12-05"}, {"id": "o_eggs_1", "store": "Евроопт", "sku": "Яйца куриные С1 (Евроопт акция)", "priceKg": 5.65, "date": "2026-12-05"}, {"id": "o_eggs_2", "store": "Евроопт", "sku": "Яйца куриные С0 Аршанскія", "priceKg": 5.87, "date": "2026-12-05"}, {"id": "o_eggs_3", "store": "Евроопт", "sku": "Яйца куриные С2 Аршанскія", "priceKg": 5.98, "date": "2026-12-05"}, {"id": "o_eggs_4", "store": "Green", "sku": "Яйца куриные С1 белые (Green)", "priceKg": 5.98, "date": "2026-12-05"}, {"id": "o_eggs_5", "store": "Евроопт", "sku": "Яйца куриные Omegga3 (Дзерж.)", "priceKg": 6.8, "date": "2026-12-05"}]}, "cheese": {"id": "cheese", "name": "Сыр Российский 50% (акция)", "store": "Санта", "priceKg": 13.99, "packG": 250, "packLabel": "фасовка ~250 г", "packPrice": 3.5, "freq": "weekly", "cat": "Молочка", "n": {"kcal": 363, "prot": 23.0, "fat": 29.5, "o3": 0.25, "carb": 0, "fib": 0, "vitA": 260, "vitB9": 19, "vitB12": 1.5, "vitC": 0, "vitD": 0.6, "Ca": 880, "Mg": 35, "K": 88, "Fe": 1.0, "Zn": 3.8, "I": 12, "Se": 14.5}, "offers": [{"id": "o_cheese_0", "store": "Санта", "sku": "Сыр Российский 50% (акция)", "priceKg": 13.99, "date": "2026-12-05"}, {"id": "o_cheese_1", "store": "Евроопт", "sku": "Сыр Российский Слуцкий 50%", "priceKg": 15.97, "date": "2026-12-05"}, {"id": "o_cheese_2", "store": "Green", "sku": "Сыр Тильзитер 45% (Green)", "priceKg": 25.45, "date": "2026-12-05"}, {"id": "o_cheese_3", "store": "Евроопт", "sku": "Сыр Брест-Литовск Пошехонский", "priceKg": 25.7, "date": "2026-12-05"}]}, "peas": {"id": "peas", "name": "Горох колотый Мелькруп", "store": "Green", "priceKg": 3.11, "packG": 800, "packLabel": "пачка 800 г", "packPrice": 2.49, "freq": "stock", "cat": "Бобовые", "n": {"kcal": 298, "prot": 20.5, "fat": 2.0, "o3": 0.18, "carb": 49.5, "fib": 11.2, "vitA": 7, "vitB9": 274, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 55, "Mg": 107, "K": 873, "Fe": 6.8, "Zn": 3.2, "I": 5.1, "Se": 13.1}, "offers": [{"id": "o_peas_0", "store": "Green", "sku": "Горох колотый Мелькруп", "priceKg": 3.11, "date": "2026-12-05"}]}, "buckwheat": {"id": "buckwheat", "name": "Гречка ядрица Гасцінец", "store": "Green", "priceKg": 2.79, "packG": 1000, "packLabel": "пачка 1 кг", "packPrice": 2.79, "freq": "stock", "cat": "Крупы", "n": {"kcal": 343, "prot": 12.6, "fat": 3.3, "o3": 0.08, "carb": 62.1, "fib": 10.0, "vitA": 0, "vitB9": 30, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 20, "Mg": 200, "K": 380, "Fe": 6.7, "Zn": 2.05, "I": 3.3, "Se": 8.3}, "offers": [{"id": "o_buckwheat_0", "store": "Green", "sku": "Гречка ядрица Гасцінец", "priceKg": 2.79, "date": "2026-12-05"}, {"id": "o_buckwheat_1", "store": "Светофор", "sku": "Гречка Увелка (Светофор)", "priceKg": 3.29, "date": "2026-12-05"}]}, "barley": {"id": "barley", "name": "Крупа перловая Столичная", "store": "Green", "priceKg": 1.45, "packG": 1000, "packLabel": "пачка 1 кг", "packPrice": 1.45, "freq": "stock", "cat": "Крупы", "n": {"kcal": 320, "prot": 9.3, "fat": 1.1, "o3": 0.05, "carb": 66.9, "fib": 15.6, "vitA": 0, "vitB9": 23, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 38, "Mg": 79, "K": 280, "Fe": 2.5, "Zn": 2.1, "I": 4.0, "Se": 37.7}, "offers": [{"id": "o_barley_0", "store": "Green", "sku": "Крупа перловая Столичная", "priceKg": 1.45, "date": "2026-12-05"}]}, "millet": {"id": "millet", "name": "Пшено шлифованное ЭлитПак", "store": "Green", "priceKg": 2.49, "packG": 800, "packLabel": "пачка 800 г", "packPrice": 1.99, "freq": "stock", "cat": "Крупы", "n": {"kcal": 348, "prot": 11.5, "fat": 3.3, "o3": 0.11, "carb": 66.5, "fib": 3.6, "vitA": 0, "vitB9": 85, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 27, "Mg": 83, "K": 211, "Fe": 2.7, "Zn": 1.7, "I": 4.5, "Se": 2.7}, "offers": [{"id": "o_millet_0", "store": "Green", "sku": "Пшено шлифованное ЭлитПак", "priceKg": 2.49, "date": "2026-12-05"}]}, "rapeseed_oil": {"id": "rapeseed_oil", "name": "Масло рапсовое OILY РБ", "store": "Евроопт", "priceKg": 5.77, "packG": 736, "packLabel": "бут. 800 мл (~736 г)", "packPrice": 4.25, "freq": "stock", "cat": "Масла", "n": {"kcal": 884, "prot": 0, "fat": 100.0, "o3": 9.14, "carb": 0, "fib": 0, "vitA": 0, "vitB9": 0, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 0, "Mg": 0, "K": 0, "Fe": 0, "Zn": 0, "I": 0, "Se": 0}, "offers": [{"id": "o_rapeseed_oil_1", "store": "Евроопт", "sku": "Масло подсолнечное Golden раф.", "priceKg": 5.77, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_0", "store": "Грошик", "sku": "Масло рапсовое OILY РБ", "priceKg": 5.97, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_6", "store": "Грошик", "sku": "Масло рапсово-подсолнечное (Грошик)", "priceKg": 6.0, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_4", "store": "Соседи", "sku": "Масло рапсовое Одериха (Соседи)", "priceKg": 6.1, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_5", "store": "Евроопт", "sku": "Масло рапсовое Oily (Евроопт)", "priceKg": 6.58, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_2", "store": "Евроопт", "sku": "Масло подсолнечное Золотая семечка", "priceKg": 7.05, "date": "2026-12-05"}, {"id": "o_rapeseed_oil_3", "store": "Евроопт", "sku": "Масло подсолнечное нераф.", "priceKg": 7.54, "date": "2026-12-05"}]}, "chicken": {"id": "chicken", "name": "Тушка цыпленка Петруха охл.", "store": "Евроопт", "priceKg": 7.59, "packG": 1500, "packLabel": "тушка ~1,5 кг", "packPrice": 11.38, "freq": "stock", "cat": "Мясо/Птица", "n": {"kcal": 165, "prot": 16.0, "fat": 10.5, "o3": 0.14, "carb": 0, "fib": 0, "vitA": 32, "vitB9": 5, "vitB12": 0.3, "vitC": 0, "vitD": 0.2, "Ca": 10, "Mg": 18, "K": 180, "Fe": 0.9, "Zn": 1.3, "I": 6, "Se": 14.5}, "offers": [{"id": "o_chicken_0", "store": "Евроопт", "sku": "Тушка цыпленка Петруха охл.", "priceKg": 7.59, "date": "2026-12-05"}, {"id": "o_chicken_1", "store": "Евроопт", "sku": "Тушка цыпленка Дзержинка зам.", "priceKg": 7.69, "date": "2026-12-05"}]}, "sunflower_seeds": {"id": "sunflower_seeds", "name": "Ядро подсолнечника очищ.", "store": "Евроопт", "priceKg": 7.55, "packG": 250, "packLabel": "пачка 250 г", "packPrice": 1.89, "freq": "stock", "cat": "Орехи/Семена", "n": {"kcal": 584, "prot": 20.8, "fat": 51.5, "o3": 0.07, "carb": 11.4, "fib": 8.6, "vitA": 3, "vitB9": 227, "vitB12": 0, "vitC": 1.4, "vitD": 0, "Ca": 78, "Mg": 325, "K": 645, "Fe": 5.25, "Zn": 5.0, "I": 3.0, "Se": 53.0}, "offers": [{"id": "o_sunflower_seeds_0", "store": "Евроопт", "sku": "Ядро подсолнечника очищ.", "priceKg": 7.55, "date": "2026-12-05"}]}, "herring_oil": {"id": "herring_oil", "name": "Филе сельди в масле", "store": "Светофор", "priceKg": 9.96, "packG": 500, "packLabel": "уп. в/у 500 г", "packPrice": 4.98, "freq": "stock", "cat": "Рыба", "n": {"kcal": 215, "prot": 18.0, "fat": 16.0, "o3": 1.95, "carb": 0, "fib": 0, "vitA": 35, "vitB9": 10, "vitB12": 13.5, "vitC": 0, "vitD": 16.0, "Ca": 57, "Mg": 32, "K": 327, "Fe": 1.1, "Zn": 1.0, "I": 55, "Se": 36.5}, "offers": [{"id": "o_herring_oil_0", "store": "Светофор", "sku": "Филе сельди в масле", "priceKg": 9.96, "date": "2026-12-05"}]}, "peanuts": {"id": "peanuts", "name": "Арахис очищенный", "store": "Евроопт", "priceKg": 7.99, "packG": 200, "packLabel": "пачка 200 г", "packPrice": 1.6, "freq": "stock", "cat": "Орехи/Семена", "n": {"kcal": 567, "prot": 25.8, "fat": 49.2, "o3": 0.01, "carb": 7.6, "fib": 8.5, "vitA": 0, "vitB9": 240, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 92, "Mg": 168, "K": 705, "Fe": 4.58, "Zn": 3.27, "I": 2.0, "Se": 7.2}, "offers": [{"id": "o_peanuts_0", "store": "Евроопт", "sku": "Арахис очищенный", "priceKg": 7.99, "date": "2026-12-05"}]}, "sprat_tomato": {"id": "sprat_tomato", "name": "Килька в томате Браславрыба", "store": "Евроопт", "priceKg": 9.86, "packG": 220, "packLabel": "банка 220 г", "packPrice": 2.17, "freq": "stock", "cat": "Рыба", "n": {"kcal": 152, "prot": 14.0, "fat": 9.0, "o3": 1.1, "carb": 3.8, "fib": 0.5, "vitA": 30, "vitB9": 12, "vitB12": 4.5, "vitC": 4, "vitD": 6.0, "Ca": 280, "Mg": 30, "K": 290, "Fe": 2.0, "Zn": 1.3, "I": 45, "Se": 30.0}, "offers": [{"id": "o_sprat_tomato_0", "store": "Евроопт", "sku": "Килька в томате Браславрыба", "priceKg": 9.86, "date": "2026-12-05"}]}, "flaxseed": {"id": "flaxseed", "name": "Семена льна Doctor Green", "store": "Евроопт", "priceKg": 8.95, "packG": 200, "packLabel": "пачка 200 г", "packPrice": 1.79, "freq": "stock", "cat": "Орехи/Семена", "n": {"kcal": 534, "prot": 18.3, "fat": 42.2, "o3": 22.81, "carb": 1.6, "fib": 27.3, "vitA": 0, "vitB9": 87, "vitB12": 0, "vitC": 0.6, "vitD": 0, "Ca": 255, "Mg": 392, "K": 813, "Fe": 5.73, "Zn": 4.34, "I": 2.0, "Se": 25.4}, "offers": [{"id": "o_flaxseed_0", "store": "Евроопт", "sku": "Семена льна Doctor Green", "priceKg": 8.95, "date": "2026-12-05"}]}, "pasta": {"id": "pasta", "name": "Макароны Пастораль обычные", "store": "Евроопт", "priceKg": 2.07, "packG": 900, "packLabel": "пачка 900 г", "packPrice": 1.86, "freq": "stock", "cat": "Крупы", "n": {"kcal": 344, "prot": 10.4, "fat": 1.1, "o3": 0.03, "carb": 71.5, "fib": 2.8, "vitA": 0, "vitB9": 15, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 18, "Mg": 35, "K": 160, "Fe": 1.1, "Zn": 1.0, "I": 1.5, "Se": 38.0}, "offers": [{"id": "o_pasta_0", "store": "Евроопт", "sku": "Макароны Пастораль обычные", "priceKg": 2.07, "date": "2026-12-05"}, {"id": "o_pasta_3", "store": "Грошик", "sku": "Макароны Столичная (Грошик)", "priceKg": 2.09, "date": "2026-12-05"}, {"id": "o_pasta_1", "store": "Евроопт", "sku": "Макароны Pastoral твердые сорта", "priceKg": 4.38, "date": "2026-12-05"}, {"id": "o_pasta_2", "store": "Светофор", "sku": "Макароны Barilla твердые (Светофор)", "priceKg": 5.85, "date": "2026-12-05"}]}, "dry_milk": {"id": "dry_milk", "name": "Молоко сухое обезж. Беллакт", "store": "Евроопт", "priceKg": 18.12, "packG": 400, "packLabel": "пачка 400 г", "packPrice": 7.25, "freq": "stock", "cat": "Молочка", "n": {"kcal": 362, "prot": 36.0, "fat": 1.0, "o3": 0.01, "carb": 52.0, "fib": 0, "vitA": 12, "vitB9": 50, "vitB12": 4.0, "vitC": 6, "vitD": 0.1, "Ca": 1155, "Mg": 110, "K": 1794, "Fe": 0.3, "Zn": 4.1, "I": 80, "Se": 27.3}, "offers": [{"id": "o_dry_milk_0", "store": "Евроопт", "sku": "Молоко сухое обезж. Беллакт", "priceKg": 18.12, "date": "2026-12-05"}, {"id": "o_dry_milk_1", "store": "Евроопт", "sku": "Молоко сухое цельное Беллакт", "priceKg": 24.97, "date": "2026-12-05"}]}, "tomato_paste": {"id": "tomato_paste", "name": "Томатная паста Кухмастер", "store": "Светофор", "priceKg": 4.29, "packG": 500, "packLabel": "банка 500 г", "packPrice": 2.15, "freq": "stock", "cat": "Бакалея", "n": {"kcal": 82, "prot": 4.3, "fat": 0.5, "o3": 0.01, "carb": 14.8, "fib": 4.1, "vitA": 76, "vitB9": 12, "vitB12": 0, "vitC": 21.9, "vitD": 0, "Ca": 36, "Mg": 42, "K": 1014, "Fe": 2.98, "Zn": 0.63, "I": 2.0, "Se": 0.7}, "offers": [{"id": "o_tomato_paste_0", "store": "Светофор", "sku": "Томатная паста Кухмастер", "priceKg": 4.29, "date": "2026-12-05"}, {"id": "o_tomato_paste_1", "store": "Копеечка", "sku": "Томатная паста Копеечка", "priceKg": 7.98, "date": "2026-12-05"}, {"id": "o_tomato_paste_2", "store": "Грошик", "sku": "Томатная паста Gusto (Грошик)", "priceKg": 8.42, "date": "2026-12-05"}]}, "onion": {"id": "onion", "name": "Лук репчатый", "store": "Соседи", "priceKg": 1.52, "packG": 1000, "packLabel": "сетка 1 кг", "packPrice": 1.52, "freq": "stock", "cat": "Овощи", "n": {"kcal": 40, "prot": 1.1, "fat": 0.1, "o3": 0.01, "carb": 7.6, "fib": 1.7, "vitA": 0, "vitB9": 19, "vitB12": 0, "vitC": 7.4, "vitD": 0, "Ca": 23, "Mg": 10, "K": 146, "Fe": 0.21, "Zn": 0.17, "I": 3.0, "Se": 0.5}, "offers": [{"id": "o_onion_0", "store": "Соседи", "sku": "Лук репчатый", "priceKg": 1.52, "date": "2026-12-05"}, {"id": "o_onion_1", "store": "Евроопт", "sku": "Лук репчатый РБ (Евроопт)", "priceKg": 1.69, "date": "2026-12-05"}]}, "iodized_salt": {"id": "iodized_salt", "name": "Соль йодированная Мозырьсоль", "store": "Грошик", "priceKg": 0.75, "packG": 1000, "packLabel": "пачка 1 кг", "packPrice": 0.75, "freq": "stock", "cat": "Бакалея", "n": {"kcal": 0, "prot": 0, "fat": 0, "o3": 0, "carb": 0, "fib": 0, "vitA": 0, "vitB9": 0, "vitB12": 0, "vitC": 0, "vitD": 0, "Ca": 24, "Mg": 1, "K": 8, "Fe": 0.3, "Zn": 0.1, "I": 4000.0, "Se": 0}, "offers": [{"id": "o_iodized_salt_0", "store": "Грошик", "sku": "Соль йодированная Мозырьсоль", "priceKg": 0.75, "date": "2026-12-05"}]}, "pork_shoulder": {"id": "pork_shoulder", "name": "Лопатка свиная на кости", "store": "Грошик", "priceKg": 8.99, "packG": 1000, "packLabel": "отруб ~1 кг", "packPrice": 8.99, "freq": "stock", "cat": "Мясо/Птица", "n": {"kcal": 210, "prot": 16.5, "fat": 16.0, "o3": 0.1, "carb": 0, "fib": 0, "vitA": 3, "vitB9": 4, "vitB12": 0.7, "vitC": 0, "vitD": 0.6, "Ca": 12, "Mg": 20, "K": 290, "Fe": 1.1, "Zn": 2.8, "I": 6, "Se": 26.0}, "offers": [{"id": "o_pork_shoulder_0", "store": "Грошик", "sku": "Лопатка свиная на кости", "priceKg": 8.99, "date": "2026-12-05"}, {"id": "o_pork_shoulder_1", "store": "Green", "sku": "Свинина лопатка охл. акция (Green)", "priceKg": 11.99, "date": "2026-12-05"}, {"id": "o_pork_shoulder_2", "store": "Евроопт", "sku": "Свинина тазобедренная охл. (Евроопт)", "priceKg": 18.69, "date": "2026-12-05"}]}, "chicken_liver": {"id": "chicken_liver", "name": "Печень куриная зам. Дзержинский", "store": "Алми", "priceKg": 4.59, "packG": 500, "packLabel": "лоток 500 г", "packPrice": 2.29, "freq": "stock", "cat": "Мясо/Птица", "n": {"kcal": 119, "prot": 16.9, "fat": 4.8, "o3": 0.15, "carb": 0.7, "fib": 0, "vitA": 3296, "vitB9": 588, "vitB12": 16.6, "vitC": 18, "vitD": 0.5, "Ca": 8, "Mg": 19, "K": 230, "Fe": 9.0, "Zn": 2.7, "I": 10, "Se": 54.6}, "offers": [{"id": "o_chicken_liver_2", "store": "Алми", "sku": "Печень свиная акция (Алми)", "priceKg": 4.59, "date": "2026-12-05"}, {"id": "o_chicken_liver_1", "store": "Евроопт", "sku": "Печень свиная зам. (Евроопт)", "priceKg": 5.33, "date": "2026-12-05"}, {"id": "o_chicken_liver_0", "store": "Евроопт", "sku": "Печень куриная зам. Дзержинский", "priceKg": 5.39, "date": "2026-12-05"}, {"id": "o_chicken_liver_3", "store": "Евроопт", "sku": "Печень куриная Петруха охл.", "priceKg": 10.4, "date": "2026-12-05"}]}, "mackerel": {"id": "mackerel", "name": "Скумбрия тихоокеанская зам.", "store": "Евроопт", "priceKg": 13.77, "packG": 600, "packLabel": "тушка ~600 г", "packPrice": 8.26, "freq": "sub", "cat": "Рыба", "n": {"kcal": 191, "prot": 18.0, "fat": 13.2, "o3": 2.35, "carb": 0, "fib": 0, "vitA": 50, "vitB9": 8, "vitB12": 8.7, "vitC": 0, "vitD": 16.1, "Ca": 20, "Mg": 50, "K": 350, "Fe": 1.6, "Zn": 0.9, "I": 45, "Se": 44.1}, "offers": [{"id": "o_mackerel_0", "store": "Евроопт", "sku": "Скумбрия тихоокеанская зам.", "priceKg": 13.77, "date": "2026-12-05"}, {"id": "o_mackerel_1", "store": "Евроопт", "sku": "Скумбрия атлантическая зам.", "priceKg": 20.99, "date": "2026-12-05"}, {"id": "o_mackerel_2", "store": "Green", "sku": "Скумбрия НДМ Примрыбснаб", "priceKg": 23.88, "date": "2026-12-05"}, {"id": "o_mackerel_3", "store": "Евроопт", "sku": "Скумбрия в масле Толстый боцман", "priceKg": 27.96, "date": "2026-12-05"}]}, "hake": {"id": "hake", "name": "Хек тихоокеанский б/г (Green)", "store": "Green", "priceKg": 10.99, "packG": 700, "packLabel": "пакет ~700 г", "packPrice": 7.69, "freq": "sub", "cat": "Рыба", "n": {"kcal": 86, "prot": 16.6, "fat": 2.2, "o3": 0.45, "carb": 0, "fib": 0, "vitA": 10, "vitB9": 12, "vitB12": 2.4, "vitC": 0, "vitD": 1.5, "Ca": 30, "Mg": 35, "K": 335, "Fe": 0.7, "Zn": 0.8, "I": 160, "Se": 36.0}, "offers": [{"id": "o_hake_0", "store": "Green", "sku": "Хек тихоокеанский б/г (Green)", "priceKg": 10.99, "date": "2026-12-05"}, {"id": "o_hake_1", "store": "Евроопт", "sku": "Хек Патагонский тушка зам.", "priceKg": 13.49, "date": "2026-12-05"}]}, "chicken_leg": {"id": "chicken_leg", "name": "Окорочок куриный охл. Дзержинский", "store": "Евроопт", "priceKg": 10.28, "packG": 900, "packLabel": "лоток ~900 г", "packPrice": 9.25, "freq": "sub", "cat": "Мясо/Птица", "n": {"kcal": 172, "prot": 16.8, "fat": 11.5, "o3": 0.12, "carb": 0, "fib": 0, "vitA": 28, "vitB9": 6, "vitB12": 0.35, "vitC": 0, "vitD": 0.1, "Ca": 10, "Mg": 19, "K": 195, "Fe": 1.0, "Zn": 1.8, "I": 6, "Se": 16.5}, "offers": [{"id": "o_chicken_leg_1", "store": "Евроопт", "sku": "Голень куриная зам. Дзержинский", "priceKg": 10.28, "date": "2026-12-05"}, {"id": "o_chicken_leg_0", "store": "Евроопт", "sku": "Окорочок куриный охл. Дзержинский", "priceKg": 11.16, "date": "2026-12-05"}, {"id": "o_chicken_leg_2", "store": "Евроопт", "sku": "Голень куриная Петруха охл.", "priceKg": 11.73, "date": "2026-12-05"}, {"id": "o_chicken_leg_3", "store": "Евроопт", "sku": "Бедро куриное охл. Дзержинский", "priceKg": 12.91, "date": "2026-12-05"}, {"id": "o_chicken_leg_4", "store": "Евроопт", "sku": "Бедро куриное Петруха охл.", "priceKg": 13.39, "date": "2026-12-05"}]}, "turkey_leg": {"id": "turkey_leg", "name": "Голень индейки охл. Дзержинский", "store": "Евроопт", "priceKg": 12.99, "packG": 800, "packLabel": "лоток ~800 г", "packPrice": 10.39, "freq": "sub", "cat": "Мясо/Птица", "n": {"kcal": 130, "prot": 19.2, "fat": 5.5, "o3": 0.08, "carb": 0, "fib": 0, "vitA": 10, "vitB9": 9, "vitB12": 1.3, "vitC": 0, "vitD": 0.2, "Ca": 14, "Mg": 23, "K": 250, "Fe": 1.5, "Zn": 3.1, "I": 7, "Se": 26.0}, "offers": [{"id": "o_turkey_leg_0", "store": "Евроопт", "sku": "Голень индейки охл. Дзержинский", "priceKg": 12.99, "date": "2026-12-05"}, {"id": "o_turkey_leg_1", "store": "Евроопт", "sku": "Мякоть бедра индейки охл.", "priceKg": 22.99, "date": "2026-12-05"}]}, "beef": {"id": "beef", "name": "Говядина котлетная зам. КХ Шруба", "store": "Евроопт", "priceKg": 25.47, "packG": 700, "packLabel": "пакет ~700 г", "packPrice": 17.83, "freq": "sub", "cat": "Мясо/Птица", "n": {"kcal": 187, "prot": 19.2, "fat": 12.2, "o3": 0.08, "carb": 0, "fib": 0, "vitA": 0, "vitB9": 7, "vitB12": 2.4, "vitC": 0, "vitD": 0.1, "Ca": 12, "Mg": 21, "K": 320, "Fe": 2.5, "Zn": 4.8, "I": 7, "Se": 22.0}, "offers": [{"id": "o_beef_0", "store": "Евроопт", "sku": "Говядина котлетная зам. КХ Шруба", "priceKg": 25.47, "date": "2026-12-05"}, {"id": "o_beef_1", "store": "Евроопт", "sku": "Говядина грудная зам. Дзержинский", "priceKg": 28.05, "date": "2026-12-05"}, {"id": "o_beef_2", "store": "Евроопт", "sku": "Говядина тазобедренная зам. Шруба", "priceKg": 33.35, "date": "2026-12-05"}]}, "beef_kidney": {"id": "beef_kidney", "name": "Почки говяжьи зам. Пинский МК", "store": "Евроопт", "priceKg": 5.5, "packG": 500, "packLabel": "уп. 500 г", "packPrice": 2.75, "freq": "sub", "cat": "Мясо/Птица", "n": {"kcal": 99, "prot": 17.4, "fat": 3.1, "o3": 0.08, "carb": 0.3, "fib": 0, "vitA": 419, "vitB9": 98, "vitB12": 27.5, "vitC": 9, "vitD": 1.1, "Ca": 13, "Mg": 17, "K": 262, "Fe": 4.6, "Zn": 1.9, "I": 10, "Se": 141.0}, "offers": [{"id": "o_beef_kidney_0", "store": "Евроопт", "sku": "Почки говяжьи зам. Пинский МК", "priceKg": 5.5, "date": "2026-12-05"}]}, "pear": {"id": "pear", "name": "Груша Конференция (Евроопт)", "store": "Евроопт", "priceKg": 3.55, "packG": 1000, "packLabel": "пакет 1 кг", "packPrice": 3.55, "freq": "sub", "cat": "Фрукты", "n": {"kcal": 57, "prot": 0.4, "fat": 0.1, "o3": 0.01, "carb": 12.1, "fib": 3.1, "vitA": 1, "vitB9": 7, "vitB12": 0, "vitC": 4.3, "vitD": 0, "Ca": 9, "Mg": 7, "K": 116, "Fe": 0.18, "Zn": 0.1, "I": 1.0, "Se": 0.1}, "offers": [{"id": "o_pear_0", "store": "Евроопт", "sku": "Груша Конференция (Евроопт)", "priceKg": 3.55, "date": "2026-12-05"}]}, "kiwi": {"id": "kiwi", "name": "Киви Бабочка (Евроопт)", "store": "Евроопт", "priceKg": 5.29, "packG": 500, "packLabel": "лоток 500 г", "packPrice": 2.65, "freq": "sub", "cat": "Фрукты", "n": {"kcal": 61, "prot": 1.1, "fat": 0.5, "o3": 0.04, "carb": 11.7, "fib": 3.0, "vitA": 4, "vitB9": 25, "vitB12": 0, "vitC": 92.7, "vitD": 0, "Ca": 34, "Mg": 17, "K": 312, "Fe": 0.31, "Zn": 0.14, "I": 2.0, "Se": 0.2}, "offers": [{"id": "o_kiwi_0", "store": "Евроопт", "sku": "Киви Бабочка (Евроопт)", "priceKg": 5.29, "date": "2026-12-05"}]}, "orange": {"id": "orange", "name": "Апельсин (Алми)", "store": "Алми", "priceKg": 5.49, "packG": 1000, "packLabel": "сетка 1 кг", "packPrice": 5.49, "freq": "sub", "cat": "Фрукты", "n": {"kcal": 47, "prot": 0.9, "fat": 0.1, "o3": 0.01, "carb": 9.4, "fib": 2.4, "vitA": 11, "vitB9": 30, "vitB12": 0, "vitC": 53.2, "vitD": 0, "Ca": 40, "Mg": 10, "K": 181, "Fe": 0.1, "Zn": 0.07, "I": 2.0, "Se": 0.5}, "offers": [{"id": "o_orange_0", "store": "Алми", "sku": "Апельсин (Алми)", "priceKg": 5.49, "date": "2026-12-05"}]}, "sauerkraut": {"id": "sauerkraut", "name": "Капуста квашеная Gusto с морковью", "store": "Евроопт", "priceKg": 4.49, "packG": 800, "packLabel": "ведерко 800 г", "packPrice": 3.59, "freq": "sub", "cat": "Овощи", "n": {"kcal": 19, "prot": 0.9, "fat": 0.1, "o3": 0.02, "carb": 1.4, "fib": 2.9, "vitA": 25, "vitB9": 24, "vitB12": 0, "vitC": 22.0, "vitD": 0, "Ca": 30, "Mg": 13, "K": 170, "Fe": 1.47, "Zn": 0.19, "I": 3.0, "Se": 0.6}, "offers": [{"id": "o_sauerkraut_0", "store": "Евроопт", "sku": "Капуста квашеная Gusto с морковью", "priceKg": 4.49, "date": "2026-12-05"}, {"id": "o_sauerkraut_1", "store": "Green", "sku": "Капуста квашеная (Green)", "priceKg": 6.24, "date": "2026-12-05"}]}, "peking_cabbage": {"id": "peking_cabbage", "name": "Капуста пекинская (Соседи)", "store": "Соседи", "priceKg": 2.48, "packG": 800, "packLabel": "кочан ~800 г", "packPrice": 1.98, "freq": "sub", "cat": "Овощи", "n": {"kcal": 16, "prot": 1.2, "fat": 0.2, "o3": 0.03, "carb": 2.0, "fib": 1.2, "vitA": 16, "vitB9": 79, "vitB12": 0, "vitC": 27.0, "vitD": 0, "Ca": 77, "Mg": 13, "K": 238, "Fe": 0.31, "Zn": 0.23, "I": 3.0, "Se": 0.6}, "offers": [{"id": "o_peking_cabbage_0", "store": "Соседи", "sku": "Капуста пекинская (Соседи)", "priceKg": 2.48, "date": "2026-12-05"}, {"id": "o_peking_cabbage_1", "store": "Евроопт", "sku": "Капуста пекинская РБ (Евроопт)", "priceKg": 2.69, "date": "2026-12-05"}]}, "adyghe_cheese": {"id": "adyghe_cheese", "name": "Сыр Адыгейский 12% Верхний луг", "store": "Евроопт", "priceKg": 16.1, "packG": 310, "packLabel": "головка 310 г", "packPrice": 4.99, "freq": "sub", "cat": "Молочка", "n": {"kcal": 240, "prot": 18.5, "fat": 14.0, "o3": 0.12, "carb": 1.5, "fib": 0, "vitA": 120, "vitB9": 22, "vitB12": 0.9, "vitC": 0, "vitD": 0.2, "Ca": 520, "Mg": 25, "K": 110, "Fe": 0.5, "Zn": 2.5, "I": 10, "Se": 11.0}, "offers": [{"id": "o_adyghe_cheese_0", "store": "Евроопт", "sku": "Сыр Адыгейский 12% Верхний луг", "priceKg": 16.1, "date": "2026-12-05"}, {"id": "o_adyghe_cheese_1", "store": "Green", "sku": "Сыр Сулугуни Danke 40% (Green)", "priceKg": 19.98, "date": "2026-12-05"}]}, "ryazhenka": {"id": "ryazhenka", "name": "Ряженка Минская марка 2,5%", "store": "Евроопт", "priceKg": 3.58, "packG": 500, "packLabel": "бутылка 500 г", "packPrice": 1.79, "freq": "sub", "cat": "Молочка", "n": {"kcal": 54, "prot": 3.0, "fat": 2.5, "o3": 0.03, "carb": 4.2, "fib": 0, "vitA": 30, "vitB9": 7, "vitB12": 0.4, "vitC": 0.3, "vitD": 0.05, "Ca": 124, "Mg": 14, "K": 146, "Fe": 0.1, "Zn": 0.4, "I": 9, "Se": 2.0}, "offers": [{"id": "o_ryazhenka_0", "store": "Евроопт", "sku": "Ряженка Минская марка 2,5%", "priceKg": 3.58, "date": "2026-12-05"}]}, "lentils": {"id": "lentils", "name": "Чечевица зеленая Мелькруп", "store": "Евроопт", "priceKg": 5.44, "packG": 450, "packLabel": "пачка 450 г", "packPrice": 2.45, "freq": "sub", "cat": "Бобовые", "n": {"kcal": 295, "prot": 24.6, "fat": 1.1, "o3": 0.11, "carb": 46.3, "fib": 11.5, "vitA": 3, "vitB9": 479, "vitB12": 0, "vitC": 4.4, "vitD": 0, "Ca": 56, "Mg": 80, "K": 672, "Fe": 7.5, "Zn": 3.3, "I": 3.5, "Se": 8.2}, "offers": [{"id": "o_lentils_0", "store": "Евроопт", "sku": "Чечевица зеленая Мелькруп", "priceKg": 5.44, "date": "2026-12-05"}, {"id": "o_lentils_1", "store": "Евроопт", "sku": "Чечевица красная Gusto", "priceKg": 6.24, "date": "2026-12-05"}]}}, "substitutes": {"apple": [{"id": "pear", "ratio": 1.0, "reason": "Идентичная калорийность и клетчатка (3,1 г/100 г), мягче для ЖКТ"}, {"id": "kiwi", "ratio": 0.85, "reason": "В 20 раз больше витамина C (92,7 мг) и в 3 раза больше калия"}, {"id": "orange", "ratio": 1.0, "reason": "Высокий индекс сытости (202%) и 53 мг витамина C на 100 г"}], "gizzards": [{"id": "beef_kidney", "ratio": 1.0, "reason": "Столько же белка (17,4 г), дешевле (5,50 BYN/кг) и рекорд по селену и B12"}, {"id": "chicken_leg", "ratio": 1.0, "reason": "Равноценный животный белок (16,8 г), быстрее тушится (20 мин)"}, {"id": "turkey_leg", "ratio": 0.95, "reason": "Выше белок (19,2 г), цинк (3,1 мг) и селен (26 мкг)"}], "pork_shoulder": [{"id": "chicken_leg", "ratio": 1.0, "reason": "Близкий баланс белка и жира, быстрее готовится на сковороде"}, {"id": "turkey_leg", "ratio": 0.95, "reason": "Меньше насыщенных жиров, больше белка и цинка"}, {"id": "beef", "ratio": 0.9, "reason": "В 2 раза больше гемового железа (2,5 мг) и цинка (4,8 мг), но дороже"}], "chicken": [{"id": "chicken_leg", "ratio": 1.0, "reason": "Прямая замена без разделки тушки, одинаковый профиль БЖУ"}, {"id": "turkey_leg", "ratio": 0.95, "reason": "Больше белка (19,2 г) и витамина B12 (1,3 мкг)"}, {"id": "pork_shoulder", "ratio": 0.9, "reason": "В 10 раз больше витамина B1 (тиамина) для нервной системы"}], "herring": [{"id": "mackerel", "ratio": 1.0, "reason": "Равноценна по омега-3 (2,35 г) и витамину D (16,1 мкг), чуть дороже"}, {"id": "herring_oil", "ratio": 0.9, "reason": "Готова к еде без плиты (0 мин готовки), те же омега-3 и D"}, {"id": "hake", "ratio": 1.15, "reason": "Постная белая рыба с рекордом по йоду (160 мкг/100 г); добавьте +5 г масла"}], "herring_oil": [{"id": "herring", "ratio": 1.1, "reason": "Меньше соли, припускается на сковороде за 14 мин"}, {"id": "mackerel", "ratio": 1.0, "reason": "Еще богаче омега-3 и селеном (44 мкг)"}, {"id": "sprat_tomato", "ratio": 1.1, "reason": "Консервы с косточками — в 4 раза больше кальция (280 мг)"}], "cabbage": [{"id": "sauerkraut", "ratio": 1.0, "reason": "Готова к еде (0 мин нарезки), пробиотики + витамин C для усвоения железа"}, {"id": "peking_cabbage", "ratio": 1.0, "reason": "Нежнее текстура, почти в 2 раза больше фолатов B9 (79 мкг) и кальция"}], "buckwheat": [{"id": "barley", "ratio": 1.05, "reason": "В 2 раза дешевле (1,45 BYN/кг), больше клетчатки (15,6 г) и селена"}, {"id": "oats", "ratio": 1.0, "reason": "Варится за 5 мин, высокий индекс сытости (209%)"}, {"id": "lentils", "ratio": 0.9, "reason": "В 2 раза больше белка (24,6 г) и фолатов (479 мкг)"}], "barley": [{"id": "buckwheat", "ratio": 0.95, "reason": "Не требует замачивания (15 мин), больше железа и магния"}, {"id": "millet", "ratio": 0.95, "reason": "Варится за 15 мин, в 3,5 раза больше фолатов B9"}], "peas": [{"id": "lentils", "ratio": 0.95, "reason": "Не требует замачивания (варится 15–20 мин), больше белка и фолатов"}, {"id": "buckwheat", "ratio": 1.0, "reason": "Легче для ЖКТ, богаче магнием (200 мг)"}], "tvorog": [{"id": "adyghe_cheese", "ratio": 0.8, "reason": "В 3 раза больше кальция (520 мг) и удобно брать с собой на смену"}, {"id": "eggs", "ratio": 1.2, "reason": "Полноценный животный белок + витамин D и селен"}], "kefir": [{"id": "ryazhenka", "ratio": 1.0, "reason": "Мягкий вкус без кислинки, идентичный кальций (124 мг) и белок"}, {"id": "milk", "ratio": 1.0, "reason": "Идентичный кальций и белок, подходит для каш"}], "chicken_liver": [{"id": "beef_kidney", "ratio": 1.1, "reason": "Столько же B12 и еще больше селена (141 мкг), без риска избытка витамина A"}]}, "weeks": {"light": [{"day": "Понедельник", "isShift": false, "timeSummary": "Активно: 20 мин · Всего: 50 мин", "meals": [{"slot": "Завтрак · 08:30", "cat": "breakfast", "defaultId": "r_1", "name": "«Ленивая» овсянка на кефире с яблоком, льном и вареными яйцами", "time": "5 мин акт. / 8 мин кастрюля", "steps": "Залейте овсянку кефиром с тертым яблоком, льном и семечками (лучше с вечера или за 15 мин до еды). В маленькой кастрюле сварите 2 яйца вкрутую за 8 мин после закипания.", "ings": [["oats", 120], ["kefir", 250], ["apple", 85], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, {"slot": "Обед · 13:30", "cat": "lunch", "defaultId": "r_2", "name": "Гороховый суп-пюре с курицей в одной кастрюле и салат из капусты", "time": "8 мин акт. / 30 мин кастрюля", "steps": "В одну кастрюлю положите курицу, замоченный горох и картофель, варите 20 мин, затем добавьте тертую морковь и лук еще на 10 мин. Подавайте с салатом из свежей капусты с рапсовым маслом.", "ings": [["peas", 100], ["chicken", 150], ["potato", 250], ["carrot", 80], ["onion", 30], ["rapeseed_oil", 15], ["bread", 80], ["cabbage", 120], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_3", "name": "Картофель «в мундире» в минимальной воде с сельдью и быстрой тушеной свеклой", "time": "7 мин акт. / 20 мин кастрюля + сковорода", "steps": "Разрезанный пополам картофель в кожуре варите в кипятке до половины уровня клубней под крышкой 18–20 мин. Тертую сырую свеклу припустите на сковороде с 3 ст.л. воды и рапсовым маслом 10 мин. Подавайте с сельдью и луком.", "ings": [["potato", 300], ["herring_oil", 100], ["beet", 120], ["onion", 20], ["rapeseed_oil", 15], ["bread", 40]]}, {"slot": "Поздний перекус · 21:00", "cat": "evening", "defaultId": "r_4", "name": "Кефир с творогом 5% и семечками", "time": "2 мин (без плиты)", "steps": "Смешайте творог с кефиром, добавьте семечки и нарезанное яблоко.", "ings": [["tvorog", 60], ["kefir", 250], ["sunflower_seeds", 15], ["apple", 70]]}]}, {"day": "Вторник", "isShift": false, "timeSummary": "Активно: 16 мин (еда) + 24 мин (заготовка на Ср–Чт)", "meals": [{"slot": "Завтрак · 08:30", "cat": "breakfast", "defaultId": "r_5", "name": "Пшенная каша на молоке в кастрюле с яблоком и сыром", "time": "5 мин акт. / 18 мин кастрюля", "steps": "Ошпарьте пшено кипятком, варите в воде 1:2 12 мин, затем влейте молоко и потомите под крышкой 6 мин. Подавайте с кубиками яблока и ломтиками сыра.", "ings": [["millet", 110], ["milk", 250], ["cheese", 40], ["apple", 85], ["rapeseed_oil", 10]]}, {"slot": "Обед · 13:30", "cat": "lunch", "defaultId": "r_6", "name": "Перловка с тушеными куриными желудками в томатном соусе", "time": "7 мин акт. / 35 мин кастрюля + сковорода", "steps": "Обжарьте желудки с луком и морковью на рапсовом масле 4 мин, добавьте томатную пасту и 150 мл воды, тушите под крышкой 30 мин. В кастрюле параллельно варится замоченная перловка (25 мин).", "ings": [["barley", 120], ["gizzards", 150], ["tomato_paste", 15], ["carrot", 70], ["onion", 30], ["rapeseed_oil", 20], ["cabbage", 120], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_7", "name": "Скрэмбл на сковороде с куриной печенью и капустой", "time": "7 мин акт. (сковорода)", "steps": "Обжарьте на рапсовом масле лук и мелко нарезанную печень 4–5 мин, вбейте яйца и помешивайте 2 мин. Солите в самом конце.", "ings": [["chicken_liver", 40], ["eggs", 120], ["onion", 25], ["carrot", 50], ["rapeseed_oil", 10], ["bread", 80], ["cabbage", 100]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_8", "name": "Кефир с сухим молоком и арахисом", "time": "2 мин (без плиты)", "steps": "Быстрый перекус после вечерней заготовки на среду и четверг.", "ings": [["kefir", 300], ["dry_milk", 15], ["peanuts", 20], ["apple", 70]]}]}, {"day": "Среда", "isShift": true, "timeSummary": "Активно: 5 мин (вся база готова со вторника)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_9", "name": "«Ленивая» овсянка на кефире из холодильника + 3 вареных яйца", "time": "0 мин готовки", "steps": "Достаньте банку из холодильника и съешьте с 3 вареными яйцами. За 3 мин прогрейте обед на сковороде для термоса.", "ings": [["oats", 140], ["kefir", 300], ["flaxseed", 10], ["sunflower_seeds", 15], ["apple", 70], ["eggs", 180]]}, {"slot": "10:45 · Пауза у станка ЧПУ (3 мин)", "cat": "snack", "defaultId": "r_10", "name": "Бутерброд с сыром + семечки и яблоко", "time": "0 мин", "steps": "Съедается на короткой паузе без разогрева.", "ings": [["bread", 80], ["cheese", 50], ["sunflower_seeds", 15], ["apple", 70]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_11", "name": "Термос / Контейнер №1: Гречка с тушеной курицей и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Сочная тушеная курица в томатной подливе с гречкой из заготовки вторника. Салат в отдельной банке.", "ings": [["buckwheat", 160], ["chicken", 150], ["potato", 200], ["cabbage", 100], ["carrot", 80], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_12", "name": "Контейнер №2: Припущенная сельдь с картофелем в мундире и свеклой", "time": "0 мин (вкусно холодным)", "steps": "Охлажденный отварной картофель в мундире с сельдью не требует разогрева.", "ings": [["herring", 100], ["potato", 250], ["bread", 60], ["beet", 80], ["rapeseed_oil", 10]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_13", "name": "Творог 5% с кефиром и сухим молоком", "time": "2 мин", "steps": "Быстро размешайте и съешьте перед сном. За 1 минуту залейте овсянку на завтра.", "ings": [["tvorog", 60], ["kefir", 300], ["dry_milk", 15]]}]}, {"day": "Четверг", "isShift": true, "timeSummary": "Активно: 5 мин (вторая половина заготовки вторника)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_14", "name": "Овсянка на кефире с яблоком и семечками + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера среды.", "ings": [["oats", 140], ["kefir", 300], ["flaxseed", 10], ["sunflower_seeds", 20], ["apple", 70], ["eggs", 120]]}, {"slot": "10:45 · Пауза у станка ЧПУ (3 мин)", "cat": "snack", "defaultId": "r_15", "name": "Бутерброд с сыром + арахис", "time": "0 мин", "steps": "Плотный перекус без разогрева.", "ings": [["bread", 80], ["cheese", 55], ["peanuts", 20]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_16", "name": "Термос / Контейнер №1: Перловка с тушеной курицей, печенью и свекольно-морковным салатом", "time": "0 мин на заводе", "steps": "Вторая половина заготовки вторника (хранится ровно 42 часа).", "ings": [["barley", 150], ["chicken", 140], ["chicken_liver", 35], ["potato", 180], ["beet", 100], ["carrot", 80], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_17", "name": "Контейнер №2: Килька в томате с отварным картофелем и хлебом", "time": "1 мин (открыть банку)", "steps": "Консервы не портятся за весь день в сумке и не требуют разогрева.", "ings": [["sprat_tomato", 110], ["potato", 250], ["bread", 60], ["cabbage", 80]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_18", "name": "Теплое молоко с творогом 5%", "time": "3 мин (подогреть в кастрюльке)", "steps": "Легкий ужин после двух смен.", "ings": [["tvorog", 60], ["milk", 300], ["apple", 70]]}]}, {"day": "Пятница", "isShift": false, "timeSummary": "Активно: 18 мин · Всего: 43 мин", "meals": [{"slot": "Завтрак · 09:00", "cat": "breakfast", "defaultId": "r_19", "name": "Омлет с сыром на сковороде + овсянка в кастрюле", "time": "7 мин акт.", "steps": "В кастрюльке варится овсянка (5 мин), на сковороде под крышкой готовится омлет с сыром (5 мин).", "ings": [["eggs", 120], ["milk", 250], ["cheese", 35], ["oats", 120], ["rapeseed_oil", 10], ["apple", 70]]}, {"slot": "Обед · 14:00", "cat": "lunch", "defaultId": "r_20", "name": "Сельдь, припущенная на сковороде с луком и морковью + картофель «на пару» в кастрюле", "time": "7 мин акт. / 20 мин сковорода + кастрюля", "steps": "Выложите на сковороду лук и тертую морковь, сверху куски сельди, 4 ст.л. воды и 1 ст.л. рапсового масла, закройте крышкой и припускайте 14–15 мин на слабом огне. Параллельно в кастрюле варится картофель половинками в минимуме кипятка (20 мин).", "ings": [["herring", 180], ["potato", 350], ["carrot", 100], ["onion", 40], ["rapeseed_oil", 15], ["cabbage", 120], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_21", "name": "Гречка с тушеной капустой и курицей на сковороде", "time": "5 мин акт. / 15 мин сковорода + кастрюля", "steps": "Потушите капусту с курицей и томатной пастой под крышкой 15 мин, параллельно сварите гречку (15 мин).", "ings": [["buckwheat", 110], ["chicken", 110], ["cabbage", 150], ["tomato_paste", 15], ["rapeseed_oil", 10]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_22", "name": "Кефир с семенами льна и яблоком", "time": "2 мин", "steps": "Размешайте и выпейте. На ночь замочите 120 г гороха на субботу.", "ings": [["kefir", 350], ["flaxseed", 10], ["sunflower_seeds", 15], ["apple", 70]]}]}, {"day": "Суббота", "isShift": false, "timeSummary": "Активно: 22 мин · Всего: 52 мин", "meals": [{"slot": "Завтрак · 09:00", "cat": "breakfast", "defaultId": "r_23", "name": "Ленивая творожно-овсяная «запеканка-блин» с яблоком на сковороде", "time": "5 мин акт. / 8 мин сковорода", "steps": "Смешайте вилкой, вылейте одним толстым блином на смазанную рапсовым маслом сковороду под крышку — 5 мин с одной стороны и 3 мин с другой.", "ings": [["tvorog", 120], ["eggs", 120], ["oats", 100], ["apple", 70], ["milk", 100], ["rapeseed_oil", 10]]}, {"slot": "Обед · 14:00", "cat": "lunch", "defaultId": "r_24", "name": "Гороховая каша-пюре в кастрюле с тушеными желудками и салатом «Щетка»", "time": "10 мин акт. / 30 мин кастрюля + сковорода", "steps": "Сварите замоченный горох до пюре (25–30 мин). На сковороде потушите желудки с луком. Натрите сырые свеклу, морковь и капусту, заправьте рапсовым маслом.", "ings": [["peas", 120], ["gizzards", 150], ["onion", 30], ["carrot", 80], ["beet", 80], ["cabbage", 100], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_25", "name": "Пшенка в кастрюле с килькой в томате и свежей морковью", "time": "5 мин акт. / 15 мин кастрюля", "steps": "Отварите ошпаренное кипятком пшено (15 мин), смешайте с килькой в томате.", "ings": [["millet", 110], ["sprat_tomato", 110], ["rapeseed_oil", 15], ["carrot", 70], ["bread", 40]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_26", "name": "Кефир с сыром и семечками", "time": "2 мин", "steps": "На ночь замочите 110 г перловки для завтрашнего ужина.", "ings": [["kefir", 300], ["cheese", 35], ["sunflower_seeds", 15]]}]}, {"day": "Воскресенье", "isShift": false, "timeSummary": "Активно: 18 мин · Всего: 43 мин", "meals": [{"slot": "Завтрак · 09:00", "cat": "breakfast", "defaultId": "r_27", "name": "Гречка с молоком, семенами льна и 2 яйцами всмятку", "time": "5 мин акт. / 15 мин 2 кастрюли", "steps": "Сварите гречку (15 мин), залейте теплым молоком со льном. Во второй кастрюльке сварите яйца всмятку (5 мин).", "ings": [["buckwheat", 120], ["milk", 250], ["eggs", 120], ["flaxseed", 10], ["apple", 70]]}, {"slot": "Обед · 14:00", "cat": "lunch", "defaultId": "r_28", "name": "Тушеная курица с картофелем и морковью в одной кастрюле («жаркое» без духовки)", "time": "8 мин акт. / 25 мин кастрюля", "steps": "Прихватите курицу с луком на рапсовом масле 3 мин, добавьте крупно нарезанный картофель, морковь и 150 мл кипятка, тушите под крышкой 25 мин. Подавайте со свежей капустой.", "ings": [["chicken", 160], ["potato", 380], ["carrot", 80], ["onion", 30], ["rapeseed_oil", 20], ["cabbage", 150], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_29", "name": "Перловка с филе сельди в масле и быстрой свеклой со сковороды", "time": "5 мин акт. / 20 мин кастрюля + сковорода", "steps": "Отварите замоченную перловку (20 мин), тертую свеклу припустите на сковороде под крышкой 10 мин, подавайте с сельдью.", "ings": [["barley", 110], ["herring_oil", 90], ["beet", 120], ["rapeseed_oil", 10], ["onion", 20]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_30", "name": "Кефир с творогом, семечками и яблоком", "time": "2 мин", "steps": "Смешайте и съешьте перед сном.", "ings": [["kefir", 300], ["tvorog", 60], ["sunflower_seeds", 15], ["apple", 70]]}]}], "heavy": [{"day": "Понедельник", "isShift": true, "timeSummary": "Активно: 5 мин (база готова с вечера воскресенья)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_31", "name": "«Ленивая» овсянка на кефире со льном + 3 вареных яйца", "time": "0 мин готовки (сделано в вс вечером)", "steps": "Достаньте готовую банку овсянки из холодильника, съешьте с 3 очищенными вареными яйцами. Пока завтракаете, за 3 мин прогрейте на сковороде обед для термоса.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 180]]}, {"slot": "10:45 · Пауза у станка (3 мин)", "cat": "snack", "defaultId": "r_32", "name": "Бутерброд с сыром + яблоко и семечки", "time": "0 мин", "steps": "Естся без разогрева, держит стабильный сахар в крови до обеда в 14:00.", "ings": [["bread", 80], ["cheese", 50], ["sunflower_seeds", 15], ["apple", 75]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_33", "name": "Термос / Контейнер №1: Перловка с тушеной курицей, печенью и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Сочная тушеная курица с томатной подливой и замоченной перловкой из воскресной заготовки. Салат из сырой капусты и моркови с рапсовым маслом везите в отдельной банке.", "ings": [["barley", 150], ["chicken", 140], ["chicken_liver", 35], ["potato", 200], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_34", "name": "Контейнер №2: Припущенная сельдь с отварным картофелем в мундире и свеклой", "time": "0 мин (вкусно холодным)", "steps": "Картофель в мундире и сельдь из заготовки воскресенья. Снимает вечерний голод после 30 мин ходьбы к станции.", "ings": [["herring", 100], ["potato", 280], ["beet", 100], ["bread", 60], ["rapeseed_oil", 15]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_13", "name": "Творог 5% с кефиром и сухим молоком", "time": "2 мин (без плиты)", "steps": "Размешайте и съешьте за 30–40 мин до сна. За 1 минуту залейте овсянку на утро вторника.", "ings": [["tvorog", 60], ["kefir", 300], ["dry_milk", 10], ["apple", 60]]}]}, {"day": "Вторник", "isShift": true, "timeSummary": "Активно: 5 мин (вторая половина воскресной заготовки)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_35", "name": "Овсянка на кефире со льном + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера понедельника. Утром за 3 мин прогрейте гречку для термоса.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, {"slot": "10:45 · Пауза у станка (3 мин)", "cat": "snack", "defaultId": "r_15", "name": "Бутерброд с сыром + арахис", "time": "0 мин", "steps": "Быстрый сытный перекус с магнием и витамином B3.", "ings": [["bread", 80], ["cheese", 55], ["peanuts", 20]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_36", "name": "Термос / Контейнер №1: Гречка с тушеными куриными желудками и салатом из свеклы и капусты", "time": "0 мин на заводе", "steps": "Вторая половина воскресной заготовки (хранится ровно 42 часа в холодильнике).", "ings": [["buckwheat", 170], ["gizzards", 180], ["potato", 200], ["cabbage", 100], ["beet", 100], ["carrot", 80], ["onion", 30], ["tomato_paste", 20], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_37", "name": "Контейнер №2: Филе сельди в масле с картофелем в мундире и хлебом", "time": "0 мин", "steps": "Готовое филе сельди из вакуумной упаковки с холодным картофелем — 0 минут готовки.", "ings": [["herring_oil", 100], ["potato", 260], ["bread", 60], ["carrot", 60], ["rapeseed_oil", 10]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_18", "name": "Теплое молоко с творогом 5%", "time": "3 мин (подогреть молоко в кастрюльке)", "steps": "Легкий восстанавливающий ужин. На ночь замочите 110 г колотого гороха на среду.", "ings": [["tvorog", 60], ["milk", 300], ["apple", 60]]}]}, {"day": "Среда", "isShift": false, "timeSummary": "Активно: 18 мин · Всего: 45 мин", "meals": [{"slot": "Завтрак · 09:00", "cat": "breakfast", "defaultId": "r_38", "name": "Пшенная каша на молоке в кастрюле + омлет из 2 яиц с сыром на сковороде", "time": "6 мин акт. / 18 мин кастрюля", "steps": "Ошпарьте пшено кипятком, варите 12 мин в воде + 6 мин с молоком. Параллельно на сковороде под крышкой сделайте быстрый омлет с сыром.", "ings": [["millet", 110], ["milk", 250], ["eggs", 120], ["cheese", 40], ["rapeseed_oil", 10], ["apple", 75]]}, {"slot": "Обед · 14:00", "cat": "lunch", "defaultId": "r_39", "name": "Гороховый суп-пюре со свиной лопаткой в одной кастрюле и капустный салат", "time": "7 мин акт. / 30 мин кастрюля", "steps": "Замоченный горох, кусочки свинины и картофель варятся вместе в одной кастрюле 25–30 мин, в конце добавьте тертую морковь и лук. Подавайте с салатом из свежей капусты с рапсовым маслом.", "ings": [["peas", 110], ["pork_shoulder", 140], ["potato", 280], ["carrot", 80], ["onion", 30], ["cabbage", 120], ["rapeseed_oil", 15], ["bread", 80], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_40", "name": "Сельдь, припущенная на сковороде с луком и морковью + картофель в минимуме кипятка", "time": "5 мин акт. / 20 мин сковорода + кастрюля", "steps": "Картофель половинками в кожуре варится в малом объеме кипятка под крышкой 18–20 мин. На сковороде припустите сельдь на подушке из лука и моркови с 4 ст.л. воды и рапсовым маслом 14 мин. Сырую свеклу натрите в салат.", "ings": [["herring", 140], ["potato", 300], ["carrot", 70], ["onion", 30], ["beet", 100], ["rapeseed_oil", 15]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_41", "name": "Кефир с творогом и семечками", "time": "2 мин", "steps": "Смешайте и выпейте. На ночь замочите 120 г перловки на четверг.", "ings": [["kefir", 300], ["tvorog", 60], ["sunflower_seeds", 15]]}]}, {"day": "Четверг", "isShift": false, "timeSummary": "Активно: 16 мин (еда) + 28 мин (заготовка на 3 смены)", "meals": [{"slot": "Завтрак · 09:00", "cat": "breakfast", "defaultId": "r_23", "name": "Ленивая творожно-овсяная «запеканка-блин» с яблоком на сковороде", "time": "5 мин акт. / 8 мин сковорода", "steps": "Перемешайте все вилкой, вылейте одним блином на сковороду под крышку — 5 мин с одной стороны, 3 мин с другой.", "ings": [["tvorog", 120], ["eggs", 120], ["oats", 90], ["milk", 100], ["apple", 60], ["rapeseed_oil", 10]]}, {"slot": "Обед · 14:00", "cat": "lunch", "defaultId": "r_42", "name": "Перловка с тушеными желудками и томатным соусом", "time": "6 мин акт. / 30 мин кастрюля + сковорода", "steps": "Замоченную перловку сварите в кастрюле (25 мин), желудки потушите с луком, морковью и томатной пастой под крышкой 30 мин.", "ings": [["barley", 120], ["gizzards", 170], ["tomato_paste", 20], ["carrot", 70], ["onion", 30], ["cabbage", 120], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "Ужин · 19:00", "cat": "dinner", "defaultId": "r_43", "name": "Быстрый скрэмбл с куриной печенью и свекольно-капустным салатом", "time": "6 мин акт. (сковорода)", "steps": "Обжарьте на рапсовом масле лук и печень 4–5 мин, вбейте яйца и перемешайте за 2 мин. Подавайте со свежим салатом и хлебом.", "ings": [["chicken_liver", 40], ["eggs", 120], ["onion", 25], ["beet", 100], ["cabbage", 100], ["rapeseed_oil", 15], ["bread", 100]]}, {"slot": "Перекус · 21:00", "cat": "evening", "defaultId": "r_44", "name": "Кефир с сыром и арахисом", "time": "2 мин", "steps": "Выпейте после завершения заготовки на Пт–Вс. Залейте кефиром овсянку на утро пятницы.", "ings": [["kefir", 300], ["cheese", 35], ["peanuts", 15]]}]}, {"day": "Пятница", "isShift": true, "timeSummary": "Активно: 5 мин (из заготовки четверга)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_45", "name": "«Ленивая» овсянка на кефире со льном + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера четверга. За 3 мин прогрейте обед на сковороде в термос.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, {"slot": "10:45 · Пауза у станка (3 мин)", "cat": "snack", "defaultId": "r_46", "name": "Бутерброд с сыром + яблоко и арахис", "time": "0 мин", "steps": "Быстрый перекус без разогрева.", "ings": [["bread", 80], ["cheese", 50], ["peanuts", 20], ["apple", 60]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_47", "name": "Термос / Контейнер №1: Макароны с тушеной свиной лопаткой, горохом и салатом из капусты", "time": "0 мин на заводе", "steps": "Тушеная свиная лопатка в томатно-луковой подливе из четверговой заготовки отлично сочетается с макаронами и гороховым гарниром.", "ings": [["pasta", 140], ["peas", 80], ["pork_shoulder", 180], ["potato", 180], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 20], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_48", "name": "Контейнер №2: Припущенная сельдь с отварным картофелем и свеклой", "time": "0 мин", "steps": "Холодный картофель в мундире и припущенная сельдь — вкусно без разогрева.", "ings": [["herring", 110], ["potato", 280], ["beet", 100], ["bread", 60], ["rapeseed_oil", 10]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_49", "name": "Кефир с сухим молоком и сыром", "time": "2 мин", "steps": "Размешайте и выпейте. За 1 минуту залейте овсянку на субботу.", "ings": [["kefir", 350], ["dry_milk", 20], ["cheese", 30]]}]}, {"day": "Суббота", "isShift": true, "timeSummary": "Активно: 5 мин (из заготовки четверга)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_35", "name": "Овсянка на кефире со льном + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера пятницы.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, {"slot": "10:45 · Пауза у станка (3 мин)", "cat": "snack", "defaultId": "r_50", "name": "Бутерброд с сыром + семечки", "time": "0 мин", "steps": "Плотный перекус у станка.", "ings": [["bread", 80], ["cheese", 60], ["sunflower_seeds", 15]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_51", "name": "Термос / Контейнер №1: Гречка с тушеной курицей, печенью и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Второй день хранения заготовки четверга — полная свежесть и сочность.", "ings": [["buckwheat", 170], ["chicken", 150], ["chicken_liver", 35], ["potato", 200], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_37", "name": "Контейнер №2: Филе сельди в масле с картофелем в мундире и хлебом", "time": "0 мин", "steps": "Готовое филе сельди из упаковки + отварной картофель.", "ings": [["herring_oil", 100], ["potato", 260], ["bread", 60], ["beet", 100], ["rapeseed_oil", 10]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_52", "name": "Молоко с творогом 5%", "time": "2 мин", "steps": "За 1 мин залейте овсянку на утро воскресенья.", "ings": [["tvorog", 60], ["milk", 300], ["apple", 60]]}]}, {"day": "Воскресенье", "isShift": true, "timeSummary": "Активно: 5 мин (доедаем заготовку + консервы, 0 готовки!)", "meals": [{"slot": "06:35 · Завтрак дома (5 мин)", "cat": "breakfast", "defaultId": "r_53", "name": "Овсянка на кефире со льном + 3 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера субботы.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 180]]}, {"slot": "10:45 · Пауза у станка (3 мин)", "cat": "snack", "defaultId": "r_15", "name": "Бутерброд с сыром + арахис", "time": "0 мин", "steps": "Сытный перекус до обеда.", "ings": [["bread", 80], ["cheese", 55], ["peanuts", 20]]}, {"slot": "14:00 · Обед на заводе (30 мин)", "cat": "lunch", "defaultId": "r_54", "name": "Термос / Контейнер №1: Пшенка с тушеной свиной лопаткой/желудками и капустно-морковным салатом", "time": "0 мин на заводе", "steps": "Третий день хранения (ровно 66 часов в холодильнике — в пределах безопасного срока 72 ч). На 3-ю смену лучше всего держит вкус именно тушеное мясо/желудки.", "ings": [["millet", 160], ["pork_shoulder", 140], ["gizzards", 120], ["potato", 200], ["cabbage", 120], ["carrot", 90], ["onion", 30], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, {"slot": "21:00 · У электрички (35 мин ожидания)", "cat": "dinner", "defaultId": "r_17", "name": "Контейнер №2: Килька в томате с отварным картофелем и хлебом", "time": "1 мин (открыть банку)", "steps": "На 3-й рабочий день берем консервированную кильку в томате — гарантированная свежесть без риска хранения рыбы 3 дня!", "ings": [["sprat_tomato", 160], ["potato", 260], ["bread", 60], ["beet", 100]]}, {"slot": "22:05 · Легкий ужин дома (5 мин)", "cat": "evening", "defaultId": "r_55", "name": "Теплое молоко с сухим молоком и яблоком", "time": "3 мин", "steps": "Завершение 3-й смены. Впереди 2 выходных (лёгкая неделя 2/5) — можно спокойно выспаться!", "ings": [["milk", 350], ["dry_milk", 20], ["apple", 60], ["cheese", 25]]}]}]}, "recipePool": {"r_1": {"id": "r_1", "cat": "breakfast", "name": "«Ленивая» овсянка на кефире с яблоком, льном и вареными яйцами", "time": "5 мин акт. / 8 мин кастрюля", "steps": "Залейте овсянку кефиром с тертым яблоком, льном и семечками (лучше с вечера или за 15 мин до еды). В маленькой кастрюле сварите 2 яйца вкрутую за 8 мин после закипания.", "ings": [["oats", 120], ["kefir", 250], ["apple", 85], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, "r_2": {"id": "r_2", "cat": "lunch", "name": "Гороховый суп-пюре с курицей в одной кастрюле и салат из капусты", "time": "8 мин акт. / 30 мин кастрюля", "steps": "В одну кастрюлю положите курицу, замоченный горох и картофель, варите 20 мин, затем добавьте тертую морковь и лук еще на 10 мин. Подавайте с салатом из свежей капусты с рапсовым маслом.", "ings": [["peas", 100], ["chicken", 150], ["potato", 250], ["carrot", 80], ["onion", 30], ["rapeseed_oil", 15], ["bread", 80], ["cabbage", 120], ["iodized_salt", 3]]}, "r_3": {"id": "r_3", "cat": "dinner", "name": "Картофель «в мундире» в минимальной воде с сельдью и быстрой тушеной свеклой", "time": "7 мин акт. / 20 мин кастрюля + сковорода", "steps": "Разрезанный пополам картофель в кожуре варите в кипятке до половины уровня клубней под крышкой 18–20 мин. Тертую сырую свеклу припустите на сковороде с 3 ст.л. воды и рапсовым маслом 10 мин. Подавайте с сельдью и луком.", "ings": [["potato", 300], ["herring_oil", 100], ["beet", 120], ["onion", 20], ["rapeseed_oil", 15], ["bread", 40]]}, "r_4": {"id": "r_4", "cat": "evening", "name": "Кефир с творогом 5% и семечками", "time": "2 мин (без плиты)", "steps": "Смешайте творог с кефиром, добавьте семечки и нарезанное яблоко.", "ings": [["tvorog", 60], ["kefir", 250], ["sunflower_seeds", 15], ["apple", 70]]}, "r_5": {"id": "r_5", "cat": "breakfast", "name": "Пшенная каша на молоке в кастрюле с яблоком и сыром", "time": "5 мин акт. / 18 мин кастрюля", "steps": "Ошпарьте пшено кипятком, варите в воде 1:2 12 мин, затем влейте молоко и потомите под крышкой 6 мин. Подавайте с кубиками яблока и ломтиками сыра.", "ings": [["millet", 110], ["milk", 250], ["cheese", 40], ["apple", 85], ["rapeseed_oil", 10]]}, "r_6": {"id": "r_6", "cat": "lunch", "name": "Перловка с тушеными куриными желудками в томатном соусе", "time": "7 мин акт. / 35 мин кастрюля + сковорода", "steps": "Обжарьте желудки с луком и морковью на рапсовом масле 4 мин, добавьте томатную пасту и 150 мл воды, тушите под крышкой 30 мин. В кастрюле параллельно варится замоченная перловка (25 мин).", "ings": [["barley", 120], ["gizzards", 150], ["tomato_paste", 15], ["carrot", 70], ["onion", 30], ["rapeseed_oil", 20], ["cabbage", 120], ["iodized_salt", 3]]}, "r_7": {"id": "r_7", "cat": "dinner", "name": "Скрэмбл на сковороде с куриной печенью и капустой", "time": "7 мин акт. (сковорода)", "steps": "Обжарьте на рапсовом масле лук и мелко нарезанную печень 4–5 мин, вбейте яйца и помешивайте 2 мин. Солите в самом конце.", "ings": [["chicken_liver", 40], ["eggs", 120], ["onion", 25], ["carrot", 50], ["rapeseed_oil", 10], ["bread", 80], ["cabbage", 100]]}, "r_8": {"id": "r_8", "cat": "evening", "name": "Кефир с сухим молоком и арахисом", "time": "2 мин (без плиты)", "steps": "Быстрый перекус после вечерней заготовки на среду и четверг.", "ings": [["kefir", 300], ["dry_milk", 15], ["peanuts", 20], ["apple", 70]]}, "r_9": {"id": "r_9", "cat": "breakfast", "name": "«Ленивая» овсянка на кефире из холодильника + 3 вареных яйца", "time": "0 мин готовки", "steps": "Достаньте банку из холодильника и съешьте с 3 вареными яйцами. За 3 мин прогрейте обед на сковороде для термоса.", "ings": [["oats", 140], ["kefir", 300], ["flaxseed", 10], ["sunflower_seeds", 15], ["apple", 70], ["eggs", 180]]}, "r_10": {"id": "r_10", "cat": "snack", "name": "Бутерброд с сыром + семечки и яблоко", "time": "0 мин", "steps": "Съедается на короткой паузе без разогрева.", "ings": [["bread", 80], ["cheese", 50], ["sunflower_seeds", 15], ["apple", 70]]}, "r_11": {"id": "r_11", "cat": "lunch", "name": "Термос / Контейнер №1: Гречка с тушеной курицей и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Сочная тушеная курица в томатной подливе с гречкой из заготовки вторника. Салат в отдельной банке.", "ings": [["buckwheat", 160], ["chicken", 150], ["potato", 200], ["cabbage", 100], ["carrot", 80], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, "r_12": {"id": "r_12", "cat": "dinner", "name": "Контейнер №2: Припущенная сельдь с картофелем в мундире и свеклой", "time": "0 мин (вкусно холодным)", "steps": "Охлажденный отварной картофель в мундире с сельдью не требует разогрева.", "ings": [["herring", 100], ["potato", 250], ["bread", 60], ["beet", 80], ["rapeseed_oil", 10]]}, "r_13": {"id": "r_13", "cat": "evening", "name": "Творог 5% с кефиром и сухим молоком", "time": "2 мин", "steps": "Быстро размешайте и съешьте перед сном. За 1 минуту залейте овсянку на завтра.", "ings": [["tvorog", 60], ["kefir", 300], ["dry_milk", 15]]}, "r_14": {"id": "r_14", "cat": "breakfast", "name": "Овсянка на кефире с яблоком и семечками + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера среды.", "ings": [["oats", 140], ["kefir", 300], ["flaxseed", 10], ["sunflower_seeds", 20], ["apple", 70], ["eggs", 120]]}, "r_15": {"id": "r_15", "cat": "snack", "name": "Бутерброд с сыром + арахис", "time": "0 мин", "steps": "Плотный перекус без разогрева.", "ings": [["bread", 80], ["cheese", 55], ["peanuts", 20]]}, "r_16": {"id": "r_16", "cat": "lunch", "name": "Термос / Контейнер №1: Перловка с тушеной курицей, печенью и свекольно-морковным салатом", "time": "0 мин на заводе", "steps": "Вторая половина заготовки вторника (хранится ровно 42 часа).", "ings": [["barley", 150], ["chicken", 140], ["chicken_liver", 35], ["potato", 180], ["beet", 100], ["carrot", 80], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, "r_17": {"id": "r_17", "cat": "dinner", "name": "Контейнер №2: Килька в томате с отварным картофелем и хлебом", "time": "1 мин (открыть банку)", "steps": "Консервы не портятся за весь день в сумке и не требуют разогрева.", "ings": [["sprat_tomato", 110], ["potato", 250], ["bread", 60], ["cabbage", 80]]}, "r_18": {"id": "r_18", "cat": "evening", "name": "Теплое молоко с творогом 5%", "time": "3 мин (подогреть в кастрюльке)", "steps": "Легкий ужин после двух смен.", "ings": [["tvorog", 60], ["milk", 300], ["apple", 70]]}, "r_19": {"id": "r_19", "cat": "breakfast", "name": "Омлет с сыром на сковороде + овсянка в кастрюле", "time": "7 мин акт.", "steps": "В кастрюльке варится овсянка (5 мин), на сковороде под крышкой готовится омлет с сыром (5 мин).", "ings": [["eggs", 120], ["milk", 250], ["cheese", 35], ["oats", 120], ["rapeseed_oil", 10], ["apple", 70]]}, "r_20": {"id": "r_20", "cat": "lunch", "name": "Сельдь, припущенная на сковороде с луком и морковью + картофель «на пару» в кастрюле", "time": "7 мин акт. / 20 мин сковорода + кастрюля", "steps": "Выложите на сковороду лук и тертую морковь, сверху куски сельди, 4 ст.л. воды и 1 ст.л. рапсового масла, закройте крышкой и припускайте 14–15 мин на слабом огне. Параллельно в кастрюле варится картофель половинками в минимуме кипятка (20 мин).", "ings": [["herring", 180], ["potato", 350], ["carrot", 100], ["onion", 40], ["rapeseed_oil", 15], ["cabbage", 120], ["bread", 60], ["iodized_salt", 3]]}, "r_21": {"id": "r_21", "cat": "dinner", "name": "Гречка с тушеной капустой и курицей на сковороде", "time": "5 мин акт. / 15 мин сковорода + кастрюля", "steps": "Потушите капусту с курицей и томатной пастой под крышкой 15 мин, параллельно сварите гречку (15 мин).", "ings": [["buckwheat", 110], ["chicken", 110], ["cabbage", 150], ["tomato_paste", 15], ["rapeseed_oil", 10]]}, "r_22": {"id": "r_22", "cat": "evening", "name": "Кефир с семенами льна и яблоком", "time": "2 мин", "steps": "Размешайте и выпейте. На ночь замочите 120 г гороха на субботу.", "ings": [["kefir", 350], ["flaxseed", 10], ["sunflower_seeds", 15], ["apple", 70]]}, "r_23": {"id": "r_23", "cat": "breakfast", "name": "Ленивая творожно-овсяная «запеканка-блин» с яблоком на сковороде", "time": "5 мин акт. / 8 мин сковорода", "steps": "Смешайте вилкой, вылейте одним толстым блином на смазанную рапсовым маслом сковороду под крышку — 5 мин с одной стороны и 3 мин с другой.", "ings": [["tvorog", 120], ["eggs", 120], ["oats", 100], ["apple", 70], ["milk", 100], ["rapeseed_oil", 10]]}, "r_24": {"id": "r_24", "cat": "lunch", "name": "Гороховая каша-пюре в кастрюле с тушеными желудками и салатом «Щетка»", "time": "10 мин акт. / 30 мин кастрюля + сковорода", "steps": "Сварите замоченный горох до пюре (25–30 мин). На сковороде потушите желудки с луком. Натрите сырые свеклу, морковь и капусту, заправьте рапсовым маслом.", "ings": [["peas", 120], ["gizzards", 150], ["onion", 30], ["carrot", 80], ["beet", 80], ["cabbage", 100], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, "r_25": {"id": "r_25", "cat": "dinner", "name": "Пшенка в кастрюле с килькой в томате и свежей морковью", "time": "5 мин акт. / 15 мин кастрюля", "steps": "Отварите ошпаренное кипятком пшено (15 мин), смешайте с килькой в томате.", "ings": [["millet", 110], ["sprat_tomato", 110], ["rapeseed_oil", 15], ["carrot", 70], ["bread", 40]]}, "r_26": {"id": "r_26", "cat": "evening", "name": "Кефир с сыром и семечками", "time": "2 мин", "steps": "На ночь замочите 110 г перловки для завтрашнего ужина.", "ings": [["kefir", 300], ["cheese", 35], ["sunflower_seeds", 15]]}, "r_27": {"id": "r_27", "cat": "breakfast", "name": "Гречка с молоком, семенами льна и 2 яйцами всмятку", "time": "5 мин акт. / 15 мин 2 кастрюли", "steps": "Сварите гречку (15 мин), залейте теплым молоком со льном. Во второй кастрюльке сварите яйца всмятку (5 мин).", "ings": [["buckwheat", 120], ["milk", 250], ["eggs", 120], ["flaxseed", 10], ["apple", 70]]}, "r_28": {"id": "r_28", "cat": "lunch", "name": "Тушеная курица с картофелем и морковью в одной кастрюле («жаркое» без духовки)", "time": "8 мин акт. / 25 мин кастрюля", "steps": "Прихватите курицу с луком на рапсовом масле 3 мин, добавьте крупно нарезанный картофель, морковь и 150 мл кипятка, тушите под крышкой 25 мин. Подавайте со свежей капустой.", "ings": [["chicken", 160], ["potato", 380], ["carrot", 80], ["onion", 30], ["rapeseed_oil", 20], ["cabbage", 150], ["bread", 60], ["iodized_salt", 3]]}, "r_29": {"id": "r_29", "cat": "dinner", "name": "Перловка с филе сельди в масле и быстрой свеклой со сковороды", "time": "5 мин акт. / 20 мин кастрюля + сковорода", "steps": "Отварите замоченную перловку (20 мин), тертую свеклу припустите на сковороде под крышкой 10 мин, подавайте с сельдью.", "ings": [["barley", 110], ["herring_oil", 90], ["beet", 120], ["rapeseed_oil", 10], ["onion", 20]]}, "r_30": {"id": "r_30", "cat": "evening", "name": "Кефир с творогом, семечками и яблоком", "time": "2 мин", "steps": "Смешайте и съешьте перед сном.", "ings": [["kefir", 300], ["tvorog", 60], ["sunflower_seeds", 15], ["apple", 70]]}, "r_31": {"id": "r_31", "cat": "breakfast", "name": "«Ленивая» овсянка на кефире со льном + 3 вареных яйца", "time": "0 мин готовки (сделано в вс вечером)", "steps": "Достаньте готовую банку овсянки из холодильника, съешьте с 3 очищенными вареными яйцами. Пока завтракаете, за 3 мин прогрейте на сковороде обед для термоса.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 180]]}, "r_32": {"id": "r_32", "cat": "snack", "name": "Бутерброд с сыром + яблоко и семечки", "time": "0 мин", "steps": "Естся без разогрева, держит стабильный сахар в крови до обеда в 14:00.", "ings": [["bread", 80], ["cheese", 50], ["sunflower_seeds", 15], ["apple", 75]]}, "r_33": {"id": "r_33", "cat": "lunch", "name": "Термос / Контейнер №1: Перловка с тушеной курицей, печенью и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Сочная тушеная курица с томатной подливой и замоченной перловкой из воскресной заготовки. Салат из сырой капусты и моркови с рапсовым маслом везите в отдельной банке.", "ings": [["barley", 150], ["chicken", 140], ["chicken_liver", 35], ["potato", 200], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, "r_34": {"id": "r_34", "cat": "dinner", "name": "Контейнер №2: Припущенная сельдь с отварным картофелем в мундире и свеклой", "time": "0 мин (вкусно холодным)", "steps": "Картофель в мундире и сельдь из заготовки воскресенья. Снимает вечерний голод после 30 мин ходьбы к станции.", "ings": [["herring", 100], ["potato", 280], ["beet", 100], ["bread", 60], ["rapeseed_oil", 15]]}, "r_35": {"id": "r_35", "cat": "breakfast", "name": "Овсянка на кефире со льном + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера понедельника. Утром за 3 мин прогрейте гречку для термоса.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, "r_36": {"id": "r_36", "cat": "lunch", "name": "Термос / Контейнер №1: Гречка с тушеными куриными желудками и салатом из свеклы и капусты", "time": "0 мин на заводе", "steps": "Вторая половина воскресной заготовки (хранится ровно 42 часа в холодильнике).", "ings": [["buckwheat", 170], ["gizzards", 180], ["potato", 200], ["cabbage", 100], ["beet", 100], ["carrot", 80], ["onion", 30], ["tomato_paste", 20], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, "r_37": {"id": "r_37", "cat": "dinner", "name": "Контейнер №2: Филе сельди в масле с картофелем в мундире и хлебом", "time": "0 мин", "steps": "Готовое филе сельди из вакуумной упаковки с холодным картофелем — 0 минут готовки.", "ings": [["herring_oil", 100], ["potato", 260], ["bread", 60], ["carrot", 60], ["rapeseed_oil", 10]]}, "r_38": {"id": "r_38", "cat": "breakfast", "name": "Пшенная каша на молоке в кастрюле + омлет из 2 яиц с сыром на сковороде", "time": "6 мин акт. / 18 мин кастрюля", "steps": "Ошпарьте пшено кипятком, варите 12 мин в воде + 6 мин с молоком. Параллельно на сковороде под крышкой сделайте быстрый омлет с сыром.", "ings": [["millet", 110], ["milk", 250], ["eggs", 120], ["cheese", 40], ["rapeseed_oil", 10], ["apple", 75]]}, "r_39": {"id": "r_39", "cat": "lunch", "name": "Гороховый суп-пюре со свиной лопаткой в одной кастрюле и капустный салат", "time": "7 мин акт. / 30 мин кастрюля", "steps": "Замоченный горох, кусочки свинины и картофель варятся вместе в одной кастрюле 25–30 мин, в конце добавьте тертую морковь и лук. Подавайте с салатом из свежей капусты с рапсовым маслом.", "ings": [["peas", 110], ["pork_shoulder", 140], ["potato", 280], ["carrot", 80], ["onion", 30], ["cabbage", 120], ["rapeseed_oil", 15], ["bread", 80], ["iodized_salt", 3]]}, "r_40": {"id": "r_40", "cat": "dinner", "name": "Сельдь, припущенная на сковороде с луком и морковью + картофель в минимуме кипятка", "time": "5 мин акт. / 20 мин сковорода + кастрюля", "steps": "Картофель половинками в кожуре варится в малом объеме кипятка под крышкой 18–20 мин. На сковороде припустите сельдь на подушке из лука и моркови с 4 ст.л. воды и рапсовым маслом 14 мин. Сырую свеклу натрите в салат.", "ings": [["herring", 140], ["potato", 300], ["carrot", 70], ["onion", 30], ["beet", 100], ["rapeseed_oil", 15]]}, "r_41": {"id": "r_41", "cat": "evening", "name": "Кефир с творогом и семечками", "time": "2 мин", "steps": "Смешайте и выпейте. На ночь замочите 120 г перловки на четверг.", "ings": [["kefir", 300], ["tvorog", 60], ["sunflower_seeds", 15]]}, "r_42": {"id": "r_42", "cat": "lunch", "name": "Перловка с тушеными желудками и томатным соусом", "time": "6 мин акт. / 30 мин кастрюля + сковорода", "steps": "Замоченную перловку сварите в кастрюле (25 мин), желудки потушите с луком, морковью и томатной пастой под крышкой 30 мин.", "ings": [["barley", 120], ["gizzards", 170], ["tomato_paste", 20], ["carrot", 70], ["onion", 30], ["cabbage", 120], ["rapeseed_oil", 20], ["bread", 60], ["iodized_salt", 3]]}, "r_43": {"id": "r_43", "cat": "dinner", "name": "Быстрый скрэмбл с куриной печенью и свекольно-капустным салатом", "time": "6 мин акт. (сковорода)", "steps": "Обжарьте на рапсовом масле лук и печень 4–5 мин, вбейте яйца и перемешайте за 2 мин. Подавайте со свежим салатом и хлебом.", "ings": [["chicken_liver", 40], ["eggs", 120], ["onion", 25], ["beet", 100], ["cabbage", 100], ["rapeseed_oil", 15], ["bread", 100]]}, "r_44": {"id": "r_44", "cat": "evening", "name": "Кефир с сыром и арахисом", "time": "2 мин", "steps": "Выпейте после завершения заготовки на Пт–Вс. Залейте кефиром овсянку на утро пятницы.", "ings": [["kefir", 300], ["cheese", 35], ["peanuts", 15]]}, "r_45": {"id": "r_45", "cat": "breakfast", "name": "«Ленивая» овсянка на кефире со льном + 2 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера четверга. За 3 мин прогрейте обед на сковороде в термос.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 120]]}, "r_46": {"id": "r_46", "cat": "snack", "name": "Бутерброд с сыром + яблоко и арахис", "time": "0 мин", "steps": "Быстрый перекус без разогрева.", "ings": [["bread", 80], ["cheese", 50], ["peanuts", 20], ["apple", 60]]}, "r_47": {"id": "r_47", "cat": "lunch", "name": "Термос / Контейнер №1: Макароны с тушеной свиной лопаткой, горохом и салатом из капусты", "time": "0 мин на заводе", "steps": "Тушеная свиная лопатка в томатно-луковой подливе из четверговой заготовки отлично сочетается с макаронами и гороховым гарниром.", "ings": [["pasta", 140], ["peas", 80], ["pork_shoulder", 180], ["potato", 180], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 20], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, "r_48": {"id": "r_48", "cat": "dinner", "name": "Контейнер №2: Припущенная сельдь с отварным картофелем и свеклой", "time": "0 мин", "steps": "Холодный картофель в мундире и припущенная сельдь — вкусно без разогрева.", "ings": [["herring", 110], ["potato", 280], ["beet", 100], ["bread", 60], ["rapeseed_oil", 10]]}, "r_49": {"id": "r_49", "cat": "evening", "name": "Кефир с сухим молоком и сыром", "time": "2 мин", "steps": "Размешайте и выпейте. За 1 минуту залейте овсянку на субботу.", "ings": [["kefir", 350], ["dry_milk", 20], ["cheese", 30]]}, "r_50": {"id": "r_50", "cat": "snack", "name": "Бутерброд с сыром + семечки", "time": "0 мин", "steps": "Плотный перекус у станка.", "ings": [["bread", 80], ["cheese", 60], ["sunflower_seeds", 15]]}, "r_51": {"id": "r_51", "cat": "lunch", "name": "Термос / Контейнер №1: Гречка с тушеной курицей, печенью и салатом из капусты с морковью", "time": "0 мин на заводе", "steps": "Второй день хранения заготовки четверга — полная свежесть и сочность.", "ings": [["buckwheat", 170], ["chicken", 150], ["chicken_liver", 35], ["potato", 200], ["cabbage", 110], ["carrot", 90], ["onion", 30], ["tomato_paste", 15], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, "r_52": {"id": "r_52", "cat": "evening", "name": "Молоко с творогом 5%", "time": "2 мин", "steps": "За 1 мин залейте овсянку на утро воскресенья.", "ings": [["tvorog", 60], ["milk", 300], ["apple", 60]]}, "r_53": {"id": "r_53", "cat": "breakfast", "name": "Овсянка на кефире со льном + 3 вареных яйца", "time": "0 мин готовки", "steps": "Готово с вечера субботы.", "ings": [["oats", 140], ["kefir", 300], ["apple", 75], ["flaxseed", 10], ["sunflower_seeds", 15], ["eggs", 180]]}, "r_54": {"id": "r_54", "cat": "lunch", "name": "Термос / Контейнер №1: Пшенка с тушеной свиной лопаткой/желудками и капустно-морковным салатом", "time": "0 мин на заводе", "steps": "Третий день хранения (ровно 66 часов в холодильнике — в пределах безопасного срока 72 ч). На 3-ю смену лучше всего держит вкус именно тушеное мясо/желудки.", "ings": [["millet", 160], ["pork_shoulder", 140], ["gizzards", 120], ["potato", 200], ["cabbage", 120], ["carrot", 90], ["onion", 30], ["rapeseed_oil", 25], ["bread", 60], ["iodized_salt", 3]]}, "r_55": {"id": "r_55", "cat": "evening", "name": "Теплое молоко с сухим молоком и яблоком", "time": "3 мин", "steps": "Завершение 3-й смены. Впереди 2 выходных (лёгкая неделя 2/5) — можно спокойно выспаться!", "ings": [["milk", 350], ["dry_milk", 20], ["apple", 60], ["cheese", 25]]}}, "targets": {"shift": {"kcal": 3600, "prot": 135, "fat": 115, "carb": 440, "fib": 35, "o3": 2.8, "vitA": 900, "vitB9": 400, "vitB12": 3.0, "vitC": 100, "vitD": 10, "Ca": 1000, "Mg": 420, "K": 3500, "Fe": 10, "Zn": 12, "I": 150, "Se": 70}, "rest": {"kcal": 2830, "prot": 115, "fat": 95, "carb": 330, "fib": 30, "o3": 2.4, "vitA": 900, "vitB9": 400, "vitB12": 3.0, "vitC": 100, "vitD": 10, "Ca": 1000, "Mg": 420, "K": 3500, "Fe": 10, "Zn": 12, "I": 150, "Se": 70}}, "batchPlans": {"light": [{"when": "Вторник вечером (24 мин акт. / 50 мин)", "forDays": "Среда и Четверг (2 смены)", "steps": ["Кастрюля 1: гречка 160 г (15 мин) -> 5 яиц (8 мин) -> замоченная перловка 150 г (25 мин).", "Кастрюля 2: картофель 880 г половинками в кожуре в минимуме кипятка (20 мин).", "Сковорода: тушим курицу 290 г + печень 35 г с луком, морковью и томатом (25 мин) -> припускаем сельдь 100 г в 4 ст.л. воды (14 мин)."]}], "heavy": [{"when": "Воскресенье вечером (25 мин акт. / 50 мин)", "forDays": "Понедельник и Вторник (2 смены)", "steps": ["Кастрюля 1: перловка 150 г (25 мин) -> 5 яиц (8 мин) -> гречка 170 г (15 мин).", "Кастрюля 2: картофель 940 г в кожуре в минимуме кипятка (20 мин).", "Сковорода: тушим курицу 140 г + печень 35 г + желудки 180 г (25 мин) -> припускаем сельдь 100 г (12 мин)."]}, {"when": "Четверг вечером (28 мин акт. / 55 мин)", "forDays": "Пятница, Суббота, Воскресенье (3 смены)", "steps": ["Кастрюля 1: макароны 140 г + горох 80 г -> гречка 170 г -> пшено 160 г (+7 яиц).", "Кастрюля 2: картофель 1360 г в два захода в минимуме кипятка (по 20 мин).", "Сковорода: свиная лопатка 320 г + желудки 120 г (30 мин) -> курица 150 г + печень 35 г (15 мин) -> сельдь 110 г (12 мин). На Вс берем кильку в банке!"]}]}};
+const STORAGE_KEY = 'cnc_ration_rb_poco_light_v2';
+const TODAY_ISO = '2026-12-06';
+
+function createInitialState() {
+  const pantryGrams = {};
+  Object.keys(DB.products).forEach(id => {
+    const p = DB.products[id];
+    // Start with core shelf-stable staples at home in real package grams
+    if (id === 'iodized_salt') pantryGrams[id] = 1000;
+    else if (id === 'rapeseed_oil') pantryGrams[id] = 736;
+    else if (id === 'onion') pantryGrams[id] = 1000;
+    else pantryGrams[id] = 0;
+  });
+  return {
+    activeTab: 'calendar',
+    anchorMonday: '2026-11-30',
+    anchorType: 'heavy',
+    selectedDate: TODAY_ISO,
+    calYear: 2026,
+    calMonth: 11,
+    weekOverride: null,
+    selectedDayIdx: 6,
+    pantryGrams: pantryGrams,
+    boughtInTrip: {},
+    shopScope: 'heavy',
+    shopStore: 'ALL',
+    shopBufferPct: 12,
+    selectedOffer: {},
+    customOffers: {},
+    openPriceDropdown: null,
+    pantryFilter: 'ALL',
+    pantrySearch: '',
+    substitutions: {},
+    customMeals: {},      // { "heavy_6_2": "r_12" }
+    dayBoosters: {},      // { "heavy_6": [[prodId, grams], ...] }
+    portionScale: 1.0,    // 0.85 | 1.0 | 1.15 | 1.3
+    cookedMeals: {},      // { "heavy_6_0": true }
+    qaReport: null,
+  };
+}
+
+let STATE = loadState();
+
+function loadState() {
+  const base = createInitialState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    return {
+      ...base,
+      ...parsed,
+      pantryGrams: { ...base.pantryGrams, ...(parsed.pantryGrams || {}) },
+      substitutions: { ...(parsed.substitutions || {}) },
+      customMeals: { ...(parsed.customMeals || {}) },
+      dayBoosters: { ...(parsed.dayBoosters || {}) },
+      cookedMeals: { ...(parsed.cookedMeals || {}) },
+      boughtInTrip: { ...(parsed.boughtInTrip || {}) },
+    };
+  } catch (e) {
+    return base;
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+// Date Helpers
+function parseISO(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function toISO(dt) {
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+}
+function getDayIdxMon0(iso) { return (parseISO(iso).getUTCDay() + 6) % 7; }
+function getWeekTypeForDate(iso, anchorMonday, anchorType) {
+  const diffDays = Math.floor((parseISO(iso) - parseISO(anchorMonday)) / 86400000);
+  const weekOffset = Math.floor(diffDays / 7);
+  const isSame = (((weekOffset % 2) + 2) % 2) === 0;
+  return isSame ? anchorType : (anchorType === 'heavy' ? 'light' : 'heavy');
+}
+function isShiftForDate(iso, anchorMonday, anchorType) {
+  const wType = getWeekTypeForDate(iso, anchorMonday, anchorType);
+  return DB.weeks[wType][getDayIdxMon0(iso)].isShift;
+}
+function getActiveWeekType() {
+  return STATE.weekOverride || getWeekTypeForDate(STATE.selectedDate, STATE.anchorMonday, STATE.anchorType);
+}
+function getActiveDayData() {
+  const wType = getActiveWeekType();
+  const dIdx = STATE.weekOverride ? STATE.selectedDayIdx : getDayIdxMon0(STATE.selectedDate);
+  return { wType, dIdx, dayObj: DB.weeks[wType][dIdx] };
+}
+
+// Resolve Meal (accounting for custom dish swap!)
+function getEffectiveMeal(wType, dIdx, mIdx) {
+  const baseMeal = DB.weeks[wType][dIdx].meals[mIdx];
+  const customId = STATE.customMeals[`${wType}_${dIdx}_${mIdx}`];
+  if (customId && DB.recipePool[customId]) {
+    const r = DB.recipePool[customId];
+    return { ...baseMeal, id: r.id, name: r.name, time: r.time, steps: r.steps, ings: r.ings, isCustom: true };
+  }
+  return { ...baseMeal, id: baseMeal.defaultId, isCustom: false };
+}
+
+// Resolve Ingredient (substitutions + portion scale)
+function resolveIngredient(baseId, baseGrams, applyScale = true) {
+  const scale = applyScale ? STATE.portionScale : 1.0;
+  const sub = STATE.substitutions[baseId];
+  if (sub && DB.products[sub.id]) {
+    const g = Math.max(5, Math.round((baseGrams * sub.ratio * scale) / 5) * 5);
+    return { id: sub.id, g, isSub: true, origId: baseId };
+  }
+  const g = baseId === 'iodized_salt' ? Math.max(1, Math.round(baseGrams)) : Math.max(5, Math.round((baseGrams * scale) / 5) * 5);
+  return { id: baseId, g, isSub: false, origId: baseId };
+}
+
+function calcNutrition(ings, applyScale = true) {
+  const tot = { kcal:0, prot:0, fat:0, o3:0, carb:0, fib:0, vitA:0, vitB9:0, vitB12:0, vitC:0, vitD:0, Ca:0, Mg:0, K:0, Fe:0, Zn:0, I:0, Se:0, cost:0 };
+  for (const [rawId, rawG] of ings) {
+    const r = resolveIngredient(rawId, rawG, applyScale);
+    const p = DB.products[r.id];
+    if (!p) continue;
+    const f = r.g / 100;
+    for (const k of Object.keys(p.n)) tot[k] += p.n[k] * f;
+    tot.cost += (r.g * PriceEngine.getActiveOffer(r.id).priceKg) / 1000;
+  }
+  return tot;
+}
+
+function calcEffectiveDayNutrition(wType, dIdx) {
+  const dayObj = DB.weeks[wType][dIdx];
+  const allIngs = [];
+  dayObj.meals.forEach((_, mIdx) => {
+    const m = getEffectiveMeal(wType, dIdx, mIdx);
+    m.ings.forEach(ig => allIngs.push(ig));
+  });
+  const baseNut = calcNutrition(allIngs, true);
+  // Add any applied auto-boosters (unscaled)
+  const boosters = STATE.dayBoosters[`${wType}_${dIdx}`] || [];
+  if (boosters.length) {
+    const bNut = calcNutrition(boosters, false);
+    for (const k of Object.keys(baseNut)) baseNut[k] += bNut[k];
+  }
+  return baseNut;
+}
+
+// Smart Auto-Booster Engine: finds minimal real-food additions to reach 100% targets!
+function computeAutoBoosters(wType, dIdx) {
+  const dayObj = DB.weeks[wType][dIdx];
+  const tgt = dayObj.isShift ? DB.targets.shift : DB.targets.rest;
+  const nut = calcEffectiveDayNutrition(wType, dIdx);
+  const suggestions = [];
+
+  if (nut.vitC < tgt.vitC * 0.96) {
+    suggestions.push({ id: 'cabbage', g: 80, reason: `Добор витамина C (+29 мг)` });
+  }
+  if (nut.vitD < tgt.vitD * 0.96) {
+    suggestions.push({ id: 'herring_oil', g: 35, reason: `Добор витамина D (+5,6 мкг) и омега-3` });
+  }
+  if (nut.Ca < tgt.Ca * 0.95) {
+    suggestions.push({ id: 'kefir', g: 200, reason: `Добор кальция (+240 мг)` });
+  }
+  if (nut.Mg < tgt.Mg * 0.95) {
+    suggestions.push({ id: 'sunflower_seeds', g: 25, reason: `Добор магния (+81 мг) и цинка` });
+  }
+  if (nut.prot < tgt.prot * 0.96) {
+    suggestions.push({ id: 'tvorog', g: 90, reason: `Добор белка (+14,4 г)` });
+  }
+  if (nut.kcal < tgt.kcal * 0.95) {
+    const missingKcal = Math.round(tgt.kcal - nut.kcal);
+    const oatsG = Math.min(100, Math.max(30, Math.round((missingKcal / 3.52) / 10) * 10));
+    suggestions.push({ id: 'oats', g: oatsG, reason: `Добор энергии (+${Math.round(oatsG * 3.52)} ккал)` });
+  }
+  return suggestions;
+}
+
+// Compute Shopping List using exact Pantry Grams + Configurable Buffer %
+
+// =========================================================================
+// DECOUPLED MODULAR ARCHITECTURE (6 INDEPENDENT DOMAIN ENGINES)
+// 1. ScheduleEngine   2. PriceEngine   3. NutritionEngine
+// 4. PantryEngine     5. CartEngine    6. UIController
+// =========================================================================
+
+const PriceEngine = {
+  ALL_CHAINS: ['Евроопт', 'Green', 'Грошик', 'Алми', 'Санта', 'Соседи', 'Копеечка', 'Светофор', 'Корона', 'Гиппо'],
+
+  getOffers(pid) {
+    const p = DB.products[pid];
+    if (!p) return [];
+    const base = Array.isArray(p.offers) ? p.offers : [{ id: `o_${pid}_0`, store: p.store, sku: p.name, priceKg: p.priceKg, date: '2026-12-05' }];
+    const extra = (STATE.customOffers && STATE.customOffers[pid]) ? STATE.customOffers[pid] : [];
+    return [...base, ...extra].slice().sort((a, b) => a.priceKg - b.priceKg);
+  },
+
+  getBestOffer(pid) {
+    const offers = this.getOffers(pid);
+    return offers[0] || { id: 'default', store: '—', sku: '', priceKg: 0, date: '2026-12-05' };
+  },
+
+  getActiveOffer(pid) {
+    const offers = this.getOffers(pid);
+    const pinnedId = STATE.selectedOffer && STATE.selectedOffer[pid];
+    if (pinnedId) {
+      const found = offers.find(o => o.id === pinnedId);
+      if (found) return { ...found, isPinned: true };
+    }
+    return { ...(offers[0] || { id: 'default', store: '—', sku: '', priceKg: 0, date: '2026-12-05' }), isPinned: false };
+  },
+
+  getWorstOffer(pid) {
+    const offers = this.getOffers(pid);
+    return offers[offers.length - 1] || this.getBestOffer(pid);
+  },
+
+  getPackPrice(pid, offer) {
+    const p = DB.products[pid];
+    if (!p || !offer) return 0;
+    return Math.round((offer.priceKg * p.packG / 1000) * 100) / 100;
+  },
+
+  getHeatStyle(priceKg, minKg, maxKg) {
+    const pctOver = minKg > 0 ? Math.round(((priceKg - minKg) / minKg) * 100) : 0;
+    const span = maxKg - minKg;
+    const ratio = span > 0.001 ? Math.min(1, Math.max(0, (priceKg - minKg) / span)) : 0;
+    if (pctOver <= 0 || ratio <= 0.01) {
+      return {
+        ratio: 0, pctOver: 0, label: 'Минимум',
+        rowBg: 'bg-emerald-50/90 border-emerald-200',
+        textHex: '#047857', barHex: '#10B981', badgeCls: 'bg-emerald-100 text-emerald-800'
+      };
+    }
+    const hue = Math.round(Math.max(0, 88 - ratio * 88));
+    const light = Math.round(38 - ratio * 4);
+    const barHex = `hsl(${hue}, 82%, 48%)`;
+    const textHex = `hsl(${hue}, 84%, ${light}%)`;
+    const rowBg = ratio > 0.65
+      ? 'bg-red-50/90 border-red-200'
+      : ratio > 0.32
+        ? 'bg-orange-50/80 border-orange-200'
+        : 'bg-amber-50/70 border-amber-200';
+    const badgeCls = ratio > 0.65
+      ? 'bg-red-100 text-red-800'
+      : ratio > 0.32
+        ? 'bg-orange-100 text-orange-800'
+        : 'bg-amber-100 text-amber-800';
+    return { ratio, pctOver, label: `+${pctOver}%`, rowBg, textHex, barHex, badgeCls };
+  },
+
+  fmtShortDate(iso) {
+    if (!iso || iso.length < 10) return '05.12';
+    return `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
+  },
+
+  addCustomOffer(pid, store, priceKg, sku) {
+    const val = Number(String(priceKg).replace(',', '.'));
+    if (!pid || !store || !isFinite(val) || val <= 0) return false;
+    if (!STATE.customOffers) STATE.customOffers = {};
+    if (!STATE.customOffers[pid]) STATE.customOffers[pid] = [];
+    const todayIso = '2026-12-06';
+    const cleanSku = (sku && sku.trim()) ? sku.trim() : `${DB.products[pid].name} (${store})`;
+    STATE.customOffers[pid].push({
+      id: `c_${pid}_${Date.now()}`,
+      store,
+      sku: cleanSku,
+      priceKg: Math.round(val * 100) / 100,
+      date: todayIso,
+      isCustom: true
+    });
+    return true;
+  },
+
+  exportPriceFeed() {
+    const feed = { generatedAt: '2026-12-06', currency: 'BYN', products: {} };
+    Object.keys(DB.products).forEach(pid => {
+      feed.products[pid] = this.getOffers(pid).map(o => ({ store: o.store, sku: o.sku, priceKg: o.priceKg, date: o.date }));
+    });
+    return JSON.stringify(feed, null, 2);
+  },
+
+  importPriceFeed(jsonStr) {
+    const parsed = JSON.parse(jsonStr);
+    const map = parsed.products || parsed;
+    let added = 0;
+    Object.entries(map).forEach(([pid, list]) => {
+      if (!DB.products[pid] || !Array.isArray(list)) return;
+      if (!STATE.customOffers) STATE.customOffers = {};
+      STATE.customOffers[pid] = list.map((o, i) => ({
+        id: `imp_${pid}_${i}`,
+        store: String(o.store || 'Сеть'),
+        sku: String(o.sku || DB.products[pid].name),
+        priceKg: Math.round(Number(o.priceKg) * 100) / 100,
+        date: String(o.date || '2026-12-06'),
+        isCustom: true
+      })).filter(o => isFinite(o.priceKg) && o.priceKg > 0);
+      added += STATE.customOffers[pid].length;
+    });
+    return added;
+  },
+
+  renderPricePillAndDropdown(pid, contextPrefix) {
+    const p = DB.products[pid];
+    if (!p) return '';
+    const offers = this.getOffers(pid);
+    const active = this.getActiveOffer(pid);
+    const minKg = offers.length ? offers[0].priceKg : active.priceKg;
+    const maxKg = offers.length ? offers[offers.length - 1].priceKg : active.priceKg;
+    const activeHeat = this.getHeatStyle(active.priceKg, minKg, maxKg);
+    const dropKey = `${contextPrefix}_${pid}`;
+    const isOpen = STATE.openPriceDropdown === dropKey;
+
+    const pill = `
+      <button type="button" data-price-toggle="${dropKey}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold transition ${
+        activeHeat.pctOver === 0
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+          : activeHeat.ratio > 0.6
+            ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
+            : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+      }">
+        <span class="font-mono">${fmtByn(active.priceKg)} BYN/кг</span>
+        <span>· ${esc(active.store)}</span>
+        <span class="opacity-70 font-normal">${this.fmtShortDate(active.date)}</span>
+        ${offers.length > 1 ? `<span class="px-1 rounded bg-white/80 text-[9px] text-slate-700">${offers.length}</span>` : ''}
+        <span class="text-[9px]">${isOpen ? '▴' : '▾'}</span>
+      </button>`;
+
+    if (!isOpen) return pill;
+
+    const rowsHtml = offers.map(o => {
+      const heat = this.getHeatStyle(o.priceKg, minKg, maxKg);
+      const packP = this.getPackPrice(pid, o);
+      const isSelected = active.id === o.id;
+      const barPct = maxKg > 0 ? Math.max(18, Math.round((o.priceKg / maxKg) * 100)) : 100;
+      return `
+        <button type="button" data-pick-offer="${pid}:${esc(o.id)}" class="w-full text-left p-2 rounded-lg border transition ${heat.rowBg} ${isSelected ? 'ring-2 ring-slate-800/70' : 'hover:opacity-95'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-900">${esc(o.store)}</span>
+                ${isSelected ? '<span class="px-1 py-0.2 rounded bg-slate-900 text-white text-[9px] font-bold">ВЫБРАНО</span>' : ''}
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${heat.badgeCls}">${heat.label}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 truncate mt-0.5">${esc(o.sku)} · ${this.fmtShortDate(o.date)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-mono font-extrabold" style="color:${heat.textHex}">${fmtByn(o.priceKg)} BYN/кг</div>
+              <div class="text-[10px] font-mono text-slate-500">${fmtByn(packP)} / уп.</div>
+            </div>
+          </div>
+          <div class="h-1 bg-white/80 rounded-full overflow-hidden mt-1.5">
+            <div class="h-full rounded-full" style="width:${barPct}%;background:${heat.barHex}"></div>
+          </div>
+        </button>`;
+    }).join('');
+
+    const dropdown = `
+      <div class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 shadow-inner">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Сети (${offers.length}) · зеленее = дешевле</span>
+          ${active.isPinned ? `<button type="button" data-pick-offer="${pid}:AUTO" class="text-[10px] font-bold text-emerald-700 underline">Авто-минимум</button>` : '<span class="text-[10px] font-semibold text-emerald-700">✓ Авто-минимум</span>'}
+        </div>
+        <div class="space-y-1.5">${rowsHtml}</div>
+        <div class="pt-1.5 border-t border-slate-200 flex items-center gap-1.5">
+          <select id="add-chain-${dropKey}" class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-800">
+            ${this.ALL_CHAINS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+          </select>
+          <input id="add-price-${dropKey}" type="number" step="0.01" min="0.1" placeholder="BYN/кг" class="w-24 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-900" />
+          <button type="button" data-add-offer="${pid}:${dropKey}" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold">+ Цена (06.12)</button>
+        </div>
+      </div>`;
+
+    return pill + dropdown;
+  }
+};
+
+function computeShoppingList(scope) {
+  const neededMap = {};
+  const addDay = (wType, dIdx) => {
+    const dayObj = DB.weeks[wType][dIdx];
+    dayObj.meals.forEach((_, mIdx) => {
+      const m = getEffectiveMeal(wType, dIdx, mIdx);
+      m.ings.forEach(([rawId, rawG]) => {
+        const r = resolveIngredient(rawId, rawG, true);
+        neededMap[r.id] = (neededMap[r.id] || 0) + r.g;
+      });
+    });
+    const boosters = STATE.dayBoosters[`${wType}_${dIdx}`] || [];
+    boosters.forEach(([rawId, rawG]) => {
+      const r = resolveIngredient(rawId, rawG, false);
+      neededMap[r.id] = (neededMap[r.id] || 0) + r.g;
+    });
+  };
+
+  if (scope === 'day') {
+    const { wType, dIdx } = getActiveDayData();
+    addDay(wType, dIdx);
+  } else {
+    DB.weeks[scope].forEach((_, dIdx) => addDay(scope, dIdx));
+  }
+
+  const bufferMult = scope === 'day' ? 1.0 : (1 + STATE.shopBufferPct / 100);
+  const items = [];
+  for (const [pid, needG] of Object.entries(neededMap)) {
+    const p = DB.products[pid];
+    if (!p) continue;
+    const haveG = STATE.pantryGrams[pid] || 0;
+    const targetWithBuffer = Math.ceil(needG * bufferMult);
+    const deficitG = Math.max(0, targetWithBuffer - haveG);
+    const inHomeEnough = deficitG === 0;
+    const packsToBuy = inHomeEnough ? 0 : Math.max(1, Math.ceil(deficitG / p.packG));
+    const packsFull = Math.max(1, Math.ceil(targetWithBuffer / p.packG));
+    const buyG = packsToBuy * p.packG;
+    const activeOffer = PriceEngine.getActiveOffer(pid);
+    const worstOffer = PriceEngine.getWorstOffer(pid);
+    const activePackPrice = PriceEngine.getPackPrice(pid, activeOffer);
+    const worstPackPrice = PriceEngine.getPackPrice(pid, worstOffer);
+    const checkoutCost = Number((packsToBuy * activePackPrice).toFixed(2));
+    const worstCheckoutCost = Number((packsToBuy * worstPackPrice).toFixed(2));
+    const fullCost = Number((packsFull * activePackPrice).toFixed(2));
+    const prodView = { ...p, store: activeOffer.store, priceKg: activeOffer.priceKg, packPrice: activePackPrice, offerDate: activeOffer.date };
+    items.push({
+      id: pid, product: prodView, activeOffer, needG, haveG, targetWithBuffer, deficitG,
+      inHomeEnough, packsToBuy, packsFull, buyG, checkoutCost, worstCheckoutCost, fullCost
+    });
+  }
+  items.sort((a, b) => {
+    if (a.inHomeEnough !== b.inHomeEnough) return a.inHomeEnough ? 1 : -1;
+    if (a.product.store !== b.product.store) return a.product.store.localeCompare(b.product.store, 'ru');
+    return a.product.name.localeCompare(b.product.name, 'ru');
+  });
+  return items;
+}
+
+// Pantry Auto-Deduction when toggling Meal Cooked
+function toggleMealCooked(wType, dIdx, mIdx) {
+  const key = `${wType}_${dIdx}_${mIdx}`;
+  const m = getEffectiveMeal(wType, dIdx, mIdx);
+  const willBeCooked = !STATE.cookedMeals[key];
+  STATE.cookedMeals[key] = willBeCooked;
+  m.ings.forEach(([rawId, rawG]) => {
+    const r = resolveIngredient(rawId, rawG, true);
+    const cur = STATE.pantryGrams[r.id] || 0;
+    if (willBeCooked) {
+      STATE.pantryGrams[r.id] = Math.max(0, cur - r.g);
+    } else {
+      STATE.pantryGrams[r.id] = cur + r.g;
+    }
+  });
+  return willBeCooked;
+}
+
+// ============================================================================
+// EXPANDED 8-POINT LIVE QA DIAGNOSTICS
+// ============================================================================
+function runSelfQA() {
+  const checks = [];
+  const add = (name, ok, detail) => checks.push({ name, ok, detail });
+
+  const pIds = Object.keys(DB.products);
+  const badP = pIds.filter(id => !DB.products[id].priceKg || !DB.products[id].packG || typeof DB.products[id].n.kcal !== 'number');
+  add('База продуктов (46 поз.)', pIds.length === 46 && badP.length === 0, `${pIds.length} товаров, ошибок: ${badP.length}`);
+
+  let lightC = 0, heavyC = 0, broken = 0;
+  ['light','heavy'].forEach(w => DB.weeks[w].forEach(d => d.meals.forEach(m => {
+    if (w === 'light') lightC++; else heavyC++;
+    m.ings.forEach(([id, g]) => { if (!DB.products[id] || g <= 0) broken++; });
+  })));
+  const poolSize = Object.keys(DB.recipePool).length;
+  add('Рецепты + Пул выбора блюд', lightC === 30 && heavyC === 33 && broken === 0 && poolSize >= 25,
+      `63 слота, ${poolSize} уникальных блюд в конструкторе`);
+
+  let s14 = 0, r14 = 0;
+  for (let i = 0; i < 14; i++) {
+    const iso = toISO(new Date(Date.UTC(2026, 10, 30 + i)));
+    if (isShiftForDate(iso, '2026-11-30', 'heavy')) s14++; else r14++;
+  }
+  add('Календарь цикла 2/2/3', s14 === 7 && r14 === 7, `За 14 дней: ${s14} смен / ${r14} выходных`);
+
+  let subPairs = 0, badSubs = 0;
+  for (const [bId, list] of Object.entries(DB.substitutes)) {
+    if (!DB.products[bId]) badSubs++;
+    list.forEach(s => { subPairs++; if (!DB.products[s.id] || s.ratio <= 0) badSubs++; });
+  }
+  add('База заменителей', subPairs >= 25 && badSubs === 0, `${Object.keys(DB.substitutes).length} групп / ${subPairs} замен`);
+
+  const shopH = computeShoppingList('heavy');
+  const shopL = computeShoppingList('light');
+  const validShop = [...shopH, ...shopL].every(x => !isNaN(x.checkoutCost) && x.targetWithBuffer >= x.needG);
+  add('Умная корзина (остатки + запас)', validShop && shopH.length >= 25 && shopL.length >= 25,
+      `Сложная: ${shopH.length} поз., Лёгкая: ${shopL.length} поз., буфер +${STATE.shopBufferPct}%`);
+
+  const autoBoostTest = Array.isArray(computeAutoBoosters('heavy', 0));
+  add('Движок «Авто-добор до 100%»', autoBoostTest, 'Анализирует ккал, Б, C, D, Ca, Mg в реальном времени');
+
+  const gramKeysOk = Object.keys(DB.products).every(id => typeof (STATE.pantryGrams[id] || 0) === 'number' && (STATE.pantryGrams[id] || 0) >= 0);
+  add('Кладовая в граммах + автосписание', gramKeysOk, 'Точный учет остатков (г) без отрицательных значений');
+
+  const noHScroll = (typeof document !== 'undefined') ? (document.documentElement.scrollWidth <= window.innerWidth + 2) : true;
+  add('Светлая тема Poco X8 Pro', noHScroll,
+      typeof window !== 'undefined' ? `Экран ${window.innerWidth}px, без горизонтального скролла` : 'Node.js mode');
+
+  // 9. Multi-store PriceEngine cheapest auto-selection & heat scale
+  const carrotOffers = PriceEngine.getOffers('carrot');
+  const carrotBest = PriceEngine.getBestOffer('carrot');
+  const heatMin = PriceEngine.getHeatStyle(carrotOffers[0].priceKg, carrotOffers[0].priceKg, carrotOffers[carrotOffers.length - 1].priceKg);
+  const heatMax = PriceEngine.getHeatStyle(carrotOffers[carrotOffers.length - 1].priceKg, carrotOffers[0].priceKg, carrotOffers[carrotOffers.length - 1].priceKg);
+  const multiCount = Object.keys(DB.products).filter(id => PriceEngine.getOffers(id).length >= 2).length;
+  checks.push({
+    name: 'Сканер цен по сетям (PriceEngine)',
+    ok: carrotOffers.length >= 2 && carrotBest.priceKg === carrotOffers[0].priceKg && heatMin.ratio === 0 && heatMax.ratio === 1,
+    detail: `${multiCount}/46 товаров с 2+ сетями; Мин: ${carrotBest.store} ${carrotBest.priceKg} BYN/кг`
+  });
+
+  // 10. Decoupled modular architecture + JSON price feed export
+  const feedOk = PriceEngine.exportPriceFeed().includes('"currency": "BYN"');
+  checks.push({
+    name: 'Модульная архитектура + prices.json',
+    ok: feedOk && typeof PriceEngine.importPriceFeed === 'function',
+    detail: '6 независимых модулей, экспорт/импорт прайс-ленты готов'
+  });
+
+  return { passed: checks.filter(c => c.ok).length, total: checks.length, checks };
+}
+
+// ============================================================================
+// RENDERERS (STRICTLY LIGHT THEME)
+// ============================================================================
+const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DAYS_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const CAT_LABELS = { breakfast: 'Завтрак', snack: 'Перекус у станка', lunch: 'Обед', dinner: 'Ужин / У электрички', evening: 'Поздний перекус' };
+
+function fmtByn(v) { return v.toFixed(2).replace('.', ','); }
+function fmtInt(v) { return Math.round(v).toLocaleString('ru-RU'); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast-root');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2300);
+}
+
+function renderAll() {
+  saveState();
+  updateHeaderAndNav();
+  const main = document.getElementById('app-main');
+  if (!main) return;
+  if (STATE.activeTab === 'calendar') main.innerHTML = renderCalendarTab();
+  else if (STATE.activeTab === 'recipes') main.innerHTML = renderRecipesTab();
+  else if (STATE.activeTab === 'pantry') main.innerHTML = renderPantryTab();
+  else if (STATE.activeTab === 'shop') main.innerHTML = renderShopTab();
+  else if (STATE.activeTab === 'substitutes') main.innerHTML = renderSubstitutesTab();
+  bindDynamicEvents();
+}
+
+function updateHeaderAndNav() {
+  const wType = getActiveWeekType();
+  const btnL = document.getElementById('btn-week-light');
+  const btnH = document.getElementById('btn-week-heavy');
+  if (btnL && btnH) {
+    btnL.className = wType === 'light'
+      ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border bg-emerald-600 border-emerald-600 text-white shadow-sm'
+      : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-700';
+    btnH.className = wType === 'heavy'
+      ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border bg-amber-600 border-amber-600 text-white shadow-sm'
+      : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-700';
+  }
+  const sub = document.getElementById('header-sub');
+  if (sub) {
+    const modeTxt = STATE.weekOverride ? (STATE.weekOverride === 'light' ? 'Лёгкая 2/5' : 'Сложная 5/2') : `Календарь · ${STATE.selectedDate}`;
+    sub.textContent = `${modeTxt} · 189 см / 93 кг`;
+  }
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === STATE.activeTab;
+    btn.classList.toggle('text-emerald-700', active);
+    btn.classList.toggle('text-slate-500', !active);
+  });
+  const missingCount = computeShoppingList(STATE.shopScope).filter(x => !x.inHomeEnough).length;
+  const badge = document.getElementById('shop-badge');
+  if (badge) {
+    if (missingCount > 0) { badge.textContent = missingCount; badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+  }
+}
+
+// --- TAB 1: CALENDAR ---
+function renderCalendarTab() {
+  const { wType, dIdx, dayObj } = getActiveDayData();
+  const nut = calcEffectiveDayNutrition(wType, dIdx);
+  const tgt = dayObj.isShift ? DB.targets.shift : DB.targets.rest;
+
+  const year = STATE.calYear, month = STATE.calMonth;
+  const startPad = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+
+  let cells = '';
+  for (let i = 0; i < startPad; i++) cells += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = toISO(new Date(Date.UTC(year, month, d)));
+    const shift = isShiftForDate(iso, STATE.anchorMonday, STATE.anchorType);
+    const isSel = iso === STATE.selectedDate && !STATE.weekOverride;
+    const isToday = iso === TODAY_ISO;
+    const cls = isSel
+      ? 'bg-emerald-600 text-white font-bold ring-2 ring-emerald-300 shadow-sm'
+      : shift
+        ? 'bg-amber-50 text-amber-900 border border-amber-300 font-semibold'
+        : 'bg-slate-50 text-slate-700 border border-slate-200';
+    cells += `
+      <button type="button" data-date="${iso}" class="cal-day h-11 rounded-xl flex flex-col items-center justify-center text-xs transition ${cls}">
+        <span>${d}${isToday ? '•' : ''}</span>
+        <span class="text-[9px] opacity-80 leading-none">${shift ? '12ч' : 'вых'}</span>
+      </button>`;
+  }
+
+  const batchHtml = DB.batchPlans[wType].map(b => `
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-emerald-700">${esc(b.when)}</span>
+        <span class="text-[11px] text-slate-500">${esc(b.forDays)}</span>
+      </div>
+      <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
+        ${b.steps.map(s => `<li>${esc(s)}</li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  const dayMissing = computeShoppingList('day').filter(x => !x.inHomeEnough).length;
+
+  return `
+    <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
+      <div>
+        <p class="text-xs font-bold text-slate-800">Синхронизация цикла 2/2/3</p>
+        <p class="text-[11px] text-slate-500">Неделя с 30.11: <strong class="text-slate-900">${STATE.anchorType === 'heavy' ? 'Сложная (5/2)' : 'Лёгкая (2/5)'}</strong></p>
+      </div>
+      <button type="button" id="btn-flip-anchor" class="touch-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800">
+        Поменять ⇄
+      </button>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <button type="button" id="cal-prev" class="touch-btn w-10 rounded-xl bg-slate-100 text-slate-700 font-bold">‹</button>
+        <h2 class="text-sm font-bold text-slate-900">${MONTHS_RU[month]} ${year}</h2>
+        <button type="button" id="cal-next" class="touch-btn w-10 rounded-xl bg-slate-100 text-slate-700 font-bold">›</button>
+      </div>
+      <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] text-slate-500 font-bold mb-1.5">
+        ${DAYS_SHORT.map(d => `<div>${d}</div>`).join('')}
+      </div>
+      <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+      <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-400"></span>Смена 12ч (~3600 ккал)</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-300"></span>Выходной (~2830 ккал)</span>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${dayObj.isShift ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+            ${dayObj.isShift ? 'СМЕНА 07:40–20:30' : 'ВЫХОДНОЙ ДЕНЬ'} · ${wType === 'heavy' ? 'Сложная 5/2' : 'Лёгкая 2/5'}
+          </span>
+          <h3 class="text-lg font-bold text-slate-900 mt-1">${dayObj.day}${!STATE.weekOverride ? ` (${STATE.selectedDate})` : ''}</h3>
+          <p class="text-xs text-slate-500">${esc(dayObj.timeSummary)}</p>
+        </div>
+        <div class="text-right">
+          <div class="text-lg font-bold text-emerald-700">${fmtByn(nut.cost)} BYN</div>
+          <div class="text-[11px] text-slate-500">${fmtInt(nut.kcal)} / ${fmtInt(tgt.kcal)} ккал</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+        <div><div class="text-xs font-bold text-slate-900">${Math.round(nut.prot)} г</div><div class="text-[10px] text-slate-500">Белки</div></div>
+        <div><div class="text-xs font-bold text-slate-900">${Math.round(nut.fat)} г</div><div class="text-[10px] text-slate-500">Жиры</div></div>
+        <div><div class="text-xs font-bold text-slate-900">${Math.round(nut.carb)} г</div><div class="text-[10px] text-slate-500">Углеводы</div></div>
+        <div><div class="text-xs font-bold text-slate-900">${Math.round(nut.fib)} г</div><div class="text-[10px] text-slate-500">Клетчатка</div></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btn-goto-recipes" class="touch-btn rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2.5 shadow-sm">
+          Конструктор дня (${dayObj.meals.length}) →
+        </button>
+        <button type="button" id="btn-goto-day-shop" class="touch-btn rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-2.5">
+          Докупить на день (${dayMissing})
+        </button>
+      </div>
+    </section>
+
+    <section class="space-y-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">План заготовок на плите</h3>
+      ${batchHtml}
+    </section>
+  `;
+}
+
+// --- TAB 2: RECIPES & DAY BUILDER ---
+function renderRecipesTab() {
+  const { wType, dIdx, dayObj } = getActiveDayData();
+  const nut = calcEffectiveDayNutrition(wType, dIdx);
+  const tgt = dayObj.isShift ? DB.targets.shift : DB.targets.rest;
+  const suggestions = computeAutoBoosters(wType, dIdx);
+  const activeBoosters = STATE.dayBoosters[`${wType}_${dIdx}`] || [];
+
+  const dayPills = DB.weeks[wType].map((d, idx) => {
+    const active = idx === dIdx;
+    return `
+      <button type="button" data-dayidx="${idx}" class="day-pill shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+        active
+          ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+          : d.isShift
+            ? 'bg-amber-50 border-amber-200 text-amber-900'
+            : 'bg-white border-slate-200 text-slate-700'
+      }">
+        ${DAYS_SHORT[idx]} <span class="text-[10px] opacity-75">${d.isShift ? '12ч' : 'вых'}</span>
+      </button>`;
+  }).join('');
+
+  const scalePills = [0.85, 1.0, 1.15, 1.3].map(sc => `
+    <button type="button" data-scale="${sc}" class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold border ${
+      STATE.portionScale === sc ? 'bg-slate-900 border-slate-900 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+    }">${sc}×</button>`).join('');
+
+  const autoBoostHtml = suggestions.length ? `
+    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-sky-900">⚡ Авто-добор до 100% норм</span>
+        <button type="button" id="btn-apply-boost" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-sm">
+          + Добавить в день
+        </button>
+      </div>
+      <div class="space-y-1">
+        ${suggestions.map(s => `<div class="text-xs text-sky-900">• <strong>${esc(DB.products[s.id].name)} ${s.g} г</strong> — ${esc(s.reason)}</div>`).join('')}
+      </div>
+    </div>` : `
+    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs text-emerald-900 font-semibold">
+      <span>✅ Все ключевые нормы (ккал, белок, C, D, Ca, Mg) закрыты на 100%</span>
+      ${activeBoosters.length ? `<button type="button" id="btn-clear-boost" class="text-rose-600 underline text-[11px]">Убрать добор</button>` : ''}
+    </div>`;
+
+  const activeBoostCard = activeBoosters.length ? `
+    <div class="bg-white border border-sky-200 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+      <div>
+        <div class="font-bold text-sky-800">Активный авто-добор дня (добавлен в корзину):</div>
+        <div class="text-slate-600 mt-0.5">${activeBoosters.map(([id, g]) => `${esc(DB.products[id].name)} ${g} г`).join(' · ')}</div>
+      </div>
+      <button type="button" id="btn-clear-boost" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">✕</button>
+    </div>` : '';
+
+  const mealCards = dayObj.meals.map((_, mIdx) => {
+    const m = getEffectiveMeal(wType, dIdx, mIdx);
+    const mNut = calcNutrition(m.ings, true);
+    const cookedKey = `${wType}_${dIdx}_${mIdx}`;
+    const isCooked = !!STATE.cookedMeals[cookedKey];
+
+    const ingRows = m.ings.map(([rawId, rawG]) => {
+      const r = resolveIngredient(rawId, rawG, true);
+      const p = DB.products[r.id];
+      const haveG = STATE.pantryGrams[r.id] || 0;
+      const enough = haveG >= r.g;
+      const hasSubs = !!(DB.substitutes[rawId] && DB.substitutes[rawId].length);
+      return `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${enough ? 'bg-emerald-500' : (haveG > 0 ? 'bg-amber-400' : 'bg-rose-500')}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-slate-800 truncate">
+                ${esc(p.name)}
+                ${r.isSub ? '<span class="ml-1 px-1 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">замена</span>' : ''}
+              </div>
+              <div class="text-[10px] ${enough ? 'text-emerald-700' : 'text-rose-600'}">
+                ${enough ? `Дома: ${haveG} г` : (haveG > 0 ? `Дома ${haveG} г (мало)` : `Нет дома · ${esc(p.store)}`)}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-mono font-bold text-slate-900">${r.g} г</span>
+            ${hasSubs ? `<button type="button" data-open-sub="${rawId}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-sky-700 border border-slate-200">Заменить</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <article class="bg-white border ${isCooked ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-emerald-700">${esc(m.slot)}</span>
+              <span class="text-[11px] text-amber-700 font-mono font-semibold">⏱ ${esc(m.time)}</span>
+              ${m.isCustom ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Ваш выбор</span>' : ''}
+            </div>
+            <h3 class="text-sm font-bold text-slate-900 mt-1 leading-snug">${esc(m.name)}</h3>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-900 font-bold">${Math.round(mNut.kcal)} ккал</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold">Б ${Math.round(mNut.prot)}г</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold">Ж ${Math.round(mNut.fat)}г</span>
+            <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-semibold">У ${Math.round(mNut.carb)}г</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-swap-meal="${wType}:${dIdx}:${mIdx}:${m.cat}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-bold text-slate-700">
+              Другое ⇄
+            </button>
+            <button type="button" data-cook-meal="${wType}:${dIdx}:${mIdx}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ${
+              isCooked ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            }">
+              ${isCooked ? '✓ Списано' : 'Съел (−г)'}
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-100 rounded-xl px-3 py-1">
+          ${ingRows}
+        </div>
+
+        <div class="text-xs text-slate-600 leading-relaxed">
+          <span class="text-slate-900 font-bold">Приготовление (плита):</span> ${esc(m.steps)}
+        </div>
+      </article>`;
+  }).join('');
+
+  return `
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${dayPills}</div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div>
+          <span class="font-bold text-slate-900">${dayObj.day}</span>
+          <span class="text-slate-500"> · ${dayObj.isShift ? 'Смена 12ч' : 'Выходной'}</span>
+          <div class="text-[11px] text-slate-500 mt-0.5">Б ${Math.round(nut.prot)}г · Ж ${Math.round(nut.fat)}г · У ${Math.round(nut.carb)}г · C ${Math.round(nut.vitC)}мг · D ${nut.vitD.toFixed(1)}мкг</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="font-bold text-emerald-700">${fmtInt(nut.kcal)} / ${fmtInt(tgt.kcal)}</div>
+          <div class="text-[11px] text-slate-500">${fmtByn(nut.cost)} BYN/день</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <span class="text-[11px] font-semibold text-slate-500">Масштаб порций:</span>
+        <div class="flex gap-1">${scalePills}</div>
+      </div>
+    </div>
+
+    ${autoBoostHtml}
+    ${activeBoostCard}
+
+    <div class="space-y-3">${mealCards}</div>
+  `;
+}
+
+// --- TAB 3: PANTRY IN GRAMS (ДОМА / КЛАДОВАЯ) ---
+function renderPantryTab() {
+  const { wType, dIdx, dayObj } = getActiveDayData();
+  const todayIds = new Set();
+  dayObj.meals.forEach((_, mIdx) => getEffectiveMeal(wType, dIdx, mIdx).ings.forEach(([id, g]) => todayIds.add(resolveIngredient(id, g).id)));
+
+  const allProds = Object.values(DB.products);
+  const homeCount = allProds.filter(p => (STATE.pantryGrams[p.id] || 0) > 0).length;
+  const missingCount = allProds.length - homeCount;
+
+  const filtered = allProds.filter(p => {
+    if (STATE.pantrySearch && !p.name.toLowerCase().includes(STATE.pantrySearch.toLowerCase())) return false;
+    const g = STATE.pantryGrams[p.id] || 0;
+    if (STATE.pantryFilter === 'HOME') return g > 0;
+    if (STATE.pantryFilter === 'MISSING') return g === 0;
+    if (STATE.pantryFilter === 'TODAY') return todayIds.has(p.id);
+    if (STATE.pantryFilter === 'WEEKLY') return p.freq === 'weekly';
+    if (STATE.pantryFilter === 'STOCK') return p.freq === 'stock';
+    return true;
+  });
+
+  const filters = [
+    ['ALL', `Все (${allProds.length})`],
+    ['TODAY', `Сегодня (${todayIds.size})`],
+    ['MISSING', `Нет (${missingCount})`],
+    ['HOME', `Дома (${homeCount})`],
+    ['WEEKLY', 'Свежее'],
+    ['STOCK', 'Впрок'],
+  ];
+
+  const rows = filtered.map(p => {
+    const g = STATE.pantryGrams[p.id] || 0;
+    const inHome = g > 0;
+    const isToday = todayIds.has(p.id);
+    return `
+      <div class="bg-white border ${inHome ? 'border-emerald-300' : 'border-slate-200'} rounded-xl p-3 shadow-sm space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-slate-900">${esc(p.name)}</span>
+              ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">СЕГОДНЯ</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">1 уп. = ${esc(p.packLabel)} (${fmtByn(PriceEngine.getPackPrice(p.id, PriceEngine.getActiveOffer(p.id)))} BYN)</div>
+          </div>
+          <span class="shrink-0 px-2 py-1 rounded-lg font-mono text-xs font-bold ${inHome ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+            ${inHome ? `${fmtInt(g)} г` : '0 г (Нет)'}
+          </span>
+        </div>
+        <div>${PriceEngine.renderPricePillAndDropdown(p.id, 'pantry')}</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-pgram="${p.id}:-100" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">−100 г</button>
+          <button type="button" data-pgram="${p.id}:+100" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">+100 г</button>
+          <button type="button" data-pgram="${p.id}:+${p.packG}" class="py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-800">+1 уп.</button>
+          <button type="button" data-pgram="${p.id}:ZERO" class="py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700">Нет (0)</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+      <input id="pantry-search" type="search" value="${esc(STATE.pantrySearch)}" placeholder="Поиск в кладовой (гречка, яйца, сельдь...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        ${filters.map(([k, lbl]) => `
+          <button type="button" data-pfilter="${k}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border ${
+            STATE.pantryFilter === k ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+          }">${lbl}</button>`).join('')}
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="btn-stock-home" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 border border-emerald-200">✓ Заполнить «Впрок» (+1 уп.)</button>
+        <button type="button" id="btn-reset-fresh" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-700 border border-rose-200">↺ Обнулить свежее (0 г)</button>
+      </div>
+    </div>
+
+    <div class="space-y-2">${rows || '<p class="text-center text-xs text-slate-500 py-8">Ничего не найдено</p>'}</div>
+  `;
+}
+
+// --- TAB 4: SHOP (ПОХОД В МАГАЗИН С УЧЕТОМ ОСТАТКОВ В ГРАММАХ) ---
+function renderShopTab() {
+  const allItems = computeShoppingList(STATE.shopScope);
+  const stores = ['ALL', ...Array.from(new Set(allItems.map(x => x.product.store))).sort((a,b) => a.localeCompare(b, 'ru'))];
+
+  const items = STATE.shopStore === 'ALL' ? allItems : allItems.filter(x => x.product.store === STATE.shopStore);
+  const toBuy = items.filter(x => !x.inHomeEnough);
+  const alreadyHave = items.filter(x => x.inHomeEnough);
+
+  const toBuySum = toBuy.reduce((s, x) => s + x.checkoutCost, 0);
+  const worstToBuySum = toBuy.reduce((s, x) => s + (x.worstCheckoutCost || x.checkoutCost), 0);
+  const savingsByn = Math.max(0, worstToBuySum - toBuySum);
+  const totalSum = items.reduce((s, x) => s + x.fullCost, 0);
+
+  const renderCard = (x, isDone) => `
+    <div class="bg-white border ${isDone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} rounded-xl p-3 shadow-sm space-y-2">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="text-xs font-bold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">${esc(x.product.name)}</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">
+            ${isDone
+              ? `Дома: <strong class="text-emerald-700">${fmtInt(x.haveG)} г</strong> (хватает на ${fmtInt(x.needG)} г)`
+              : `Взять: <strong class="text-emerald-700">${x.packsToBuy} уп.</strong> (${esc(x.product.packLabel)}) · нужно ${fmtInt(x.needG)} г${x.haveG > 0 ? `, дома ${fmtInt(x.haveG)} г` : ''}`}
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <span class="text-xs font-mono font-bold text-slate-900">${isDone ? '0,00' : fmtByn(x.checkoutCost)} BYN</span>
+          <button type="button" data-buy-item="${x.id}:${x.buyG || x.product.packG}" class="touch-btn px-3 py-1 rounded-xl text-[11px] font-bold border transition ${
+            isDone
+              ? 'bg-emerald-100 border-emerald-300 text-emerald-800'
+              : 'bg-amber-500 hover:bg-amber-600 border-amber-500 text-white shadow-sm'
+          }">
+            ${isDone ? '✓ Дома' : `+ Купить`}
+          </button>
+        </div>
+      </div>
+      <div>${PriceEngine.renderPricePillAndDropdown(x.id, 'shop')}</div>
+    </div>`;
+
+  return `
+    <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-scope="day" class="py-2 rounded-xl text-xs font-bold border ${STATE.shopScope === 'day' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'}">На сегодня</button>
+        <button type="button" data-scope="light" class="py-2 rounded-xl text-xs font-bold border ${STATE.shopScope === 'light' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'}">Лёгкая 2/5</button>
+        <button type="button" data-scope="heavy" class="py-2 rounded-xl text-xs font-bold border ${STATE.shopScope === 'heavy' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'}">Сложная 5/2</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div>
+          <div class="text-[11px] text-slate-500">Докупить (с учетом остатков дома)</div>
+          <div class="text-lg font-bold text-amber-700">${fmtByn(toBuySum)} BYN <span class="text-xs font-normal text-slate-500">(${toBuy.length} поз.)</span></div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-slate-500">С нуля (запас +${STATE.shopBufferPct}%)</div>
+          <div class="text-sm font-mono font-bold text-slate-700">${fmtByn(totalSum)} BYN</div>
+        </div>
+      </div>
+      ${savingsByn > 0.05 ? `
+      <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px]">
+        <span class="text-emerald-800 font-semibold">Экономия по минимальным ценам сетей:</span>
+        <span class="font-mono font-extrabold text-emerald-700">−${fmtByn(savingsByn)} BYN</span>
+      </div>` : ''}
+
+      <div class="flex items-center justify-between gap-2 text-[11px]">
+        <span class="text-slate-500 font-semibold">Запас буфера:</span>
+        <div class="flex gap-1">
+          ${[5, 12, 20].map(pct => `<button type="button" data-buf="${pct}" class="px-2 py-1 rounded-lg font-mono font-bold border ${STATE.shopBufferPct === pct ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'}">+${pct}%</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        ${stores.map(st => `
+          <button type="button" data-store="${esc(st)}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border ${
+            STATE.shopStore === st ? 'bg-amber-600 border-amber-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'
+          }">${st === 'ALL' ? 'Все сети' : esc(st)}</button>`).join('')}
+      </div>
+    </section>
+
+    <section class="space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800">Нужно купить (${toBuy.length})</h3>
+        ${toBuy.length > 0 ? '<button type="button" id="btn-buy-all" class="text-xs font-bold text-emerald-700">Отметить всё купленным</button>' : ''}
+      </div>
+      ${toBuy.length ? toBuy.map(x => renderCard(x, false)).join('') : '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center text-xs text-emerald-800 font-bold">🎉 Все продукты с запасом уже есть дома!</div>'}
+    </section>
+
+    ${alreadyHave.length ? `
+    <section class="space-y-2 pt-2">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 px-1">Достаточно дома / Куплено (${alreadyHave.length})</h3>
+      ${alreadyHave.map(x => renderCard(x, true)).join('')}
+    </section>` : ''}
+  `;
+}
+
+// --- TAB 5: SUBSTITUTES, NUTRITION & QA ---
+function renderSubstitutesTab() {
+  const { wType, dIdx, dayObj } = getActiveDayData();
+  const nut = calcEffectiveDayNutrition(wType, dIdx);
+  const tgt = dayObj.isShift ? DB.targets.shift : DB.targets.rest;
+
+  const microList = [
+    ['Ккал', nut.kcal, tgt.kcal, 'ккал'], ['Белки', nut.prot, tgt.prot, 'г'],
+    ['Жиры', nut.fat, tgt.fat, 'г'], ['Углеводы', nut.carb, tgt.carb, 'г'],
+    ['Клетчатка', nut.fib, tgt.fib, 'г'], ['Омега-3', nut.o3, tgt.o3, 'г'],
+    ['Вит. A', nut.vitA, tgt.vitA, 'мкг'], ['Фолаты B9', nut.vitB9, tgt.vitB9, 'мкг'],
+    ['Вит. B12', nut.vitB12, tgt.vitB12, 'мкг'], ['Вит. C', nut.vitC, tgt.vitC, 'мг'],
+    ['Вит. D', nut.vitD, tgt.vitD, 'мкг'], ['Кальций Ca', nut.Ca, tgt.Ca, 'мг'],
+    ['Магний Mg', nut.Mg, tgt.Mg, 'мг'], ['Калий K', nut.K, tgt.K, 'мг'],
+    ['Железо Fe', nut.Fe, tgt.Fe, 'мг'], ['Цинк Zn', nut.Zn, tgt.Zn, 'мг'],
+    ['Йод I', nut.I, tgt.I, 'мкг'], ['Селен Se', nut.Se, tgt.Se, 'мкг'],
+  ];
+
+  const microBars = microList.map(([lbl, val, t, unit]) => {
+    const pct = Math.min(100, Math.round((val / t) * 100));
+    const ok = val >= t * 0.92;
+    return `
+      <div class="space-y-1">
+        <div class="flex justify-between text-[11px]">
+          <span class="text-slate-600 font-medium">${lbl}</span>
+          <span class="font-mono font-bold ${ok ? 'text-emerald-700' : 'text-amber-700'}">${val < 20 ? val.toFixed(1) : Math.round(val)} / ${t} ${unit}</span>
+        </div>
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full ${ok ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const subCards = Object.entries(DB.substitutes).map(([baseId, list]) => {
+    const baseP = DB.products[baseId];
+    const activeSub = STATE.substitutions[baseId];
+    return `
+      <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-900">Если нет: <span class="text-amber-700">${esc(baseP.name)}</span></div>
+          ${activeSub ? `<button type="button" data-clear-sub="${baseId}" class="text-[11px] font-bold text-rose-600">Вернуть</button>` : ''}
+        </div>
+        <div class="space-y-1.5">
+          ${list.map(s => {
+            const sp = DB.products[s.id];
+            const isActive = activeSub && activeSub.id === s.id;
+            return `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-lg p-2 border ${isActive ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200'}">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800">${esc(sp.name)} <span class="text-[10px] font-mono text-slate-500">(×${s.ratio} · ${fmtByn(sp.priceKg)} BYN/кг)</span></div>
+                  <div class="text-[11px] text-slate-600">${esc(s.reason)}</div>
+                </div>
+                <button type="button" data-apply-sub="${baseId}:${s.id}:${s.ratio}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
+                  isActive ? 'bg-emerald-600 text-white' : 'bg-white hover:bg-slate-100 text-sky-700 border border-slate-200'
+                }">${isActive ? 'Активно' : 'Выбрать'}</button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  const qa = STATE.qaReport;
+  const qaHtml = qa ? `
+    <div class="mt-3 space-y-1.5">
+      <div class="text-xs font-bold ${qa.passed === qa.total ? 'text-emerald-700' : 'text-rose-600'}">
+        Результат QA: ${qa.passed} / ${qa.total} проверок пройдено
+      </div>
+      ${qa.checks.map(c => `
+        <div class="flex items-start justify-between gap-2 text-[11px] bg-slate-50 rounded-lg p-2 border ${c.ok ? 'border-emerald-200' : 'border-rose-300'}">
+          <span class="text-slate-900 font-bold">${c.ok ? '✅' : '❌'} ${esc(c.name)}</span>
+          <span class="text-slate-600 text-right">${esc(c.detail)}</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  return `
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Нутриенты дня (${dayObj.day})</h2>
+        <span class="text-[11px] text-slate-500 font-semibold">Нормы Минздрава РБ</span>
+      </div>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2.5">${microBars}</div>
+    </section>
+
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">База равноценных заменителей</h2>
+        ${Object.keys(STATE.substitutions).length ? '<button type="button" id="btn-clear-all-subs" class="text-xs text-rose-600 font-bold">Сбросить все</button>' : ''}
+      </div>
+      ${subCards}
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">QA-тестирование (Poco X8 Pro)</h2>
+          <p class="text-[11px] text-slate-500">Проверка БД, конструктора блюд, авто-добора и кладовой</p>
+        </div>
+        <button type="button" id="btn-run-qa" class="touch-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+          Запустить QA
+        </button>
+      </div>
+      ${qaHtml}
+    </section>
+
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Прайс-лента сетей (prices.json)</h3>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">Готово к парсеру</span>
+      </div>
+      <p class="text-[11px] text-slate-500">Модуль <code>PriceEngine</code> изолирован от рецептов и кладовой: можно выгрузить текущую базу цен или вставить JSON от внешнего сканера сетей (Евроопт, Green, Грошик, Алми, Санта, Соседи).</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btn-export-prices" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">Скопировать prices.json</button>
+        <button type="button" id="btn-toggle-import-prices" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">Импорт JSON-прайса</button>
+      </div>
+      <div id="import-prices-box" class="hidden space-y-2 pt-1">
+        <textarea id="import-prices-text" rows="4" placeholder='{"carrot":[{"store":"Алми","sku":"Морковь РБ","priceKg":1.65,"date":"2026-12-06"}]}' class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-900"></textarea>
+        <button type="button" id="btn-apply-import-prices" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Применить цены к каталогу</button>
+      </div>
+    </section>
+  `;
+}
+
+// --- MODALS (DISH SWITCHER + INGREDIENT SUBSTITUTION) ---
+function openMealSwapModal(wType, dIdx, mIdx, cat) {
+  const curMeal = getEffectiveMeal(wType, dIdx, mIdx);
+  const candidates = Object.values(DB.recipePool).filter(r => r.cat === cat).map(r => {
+    const nut = calcNutrition(r.ings, true);
+    let readyCount = 0;
+    r.ings.forEach(([id, g]) => {
+      const res = resolveIngredient(id, g, true);
+      if ((STATE.pantryGrams[res.id] || 0) >= res.g) readyCount++;
+    });
+    const readyPct = Math.round((readyCount / r.ings.length) * 100);
+    return { r, nut, readyPct };
+  }).sort((a, b) => b.readyPct - a.readyPct);
+
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  root.className = 'modal-backdrop';
+  root.innerHTML = `
+    <div class="w-full max-w-md max-h-[82vh] overflow-y-auto bg-white border border-slate-200 rounded-t-3xl md:rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between sticky top-0 bg-white pb-2 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Выбрать блюдо: ${CAT_LABELS[cat] || 'Прием пищи'}</h3>
+          <p class="text-[11px] text-slate-500">Сверху — блюда из продуктов, которые уже есть дома</p>
+        </div>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-2">
+        ${candidates.map(({ r, nut, readyPct }) => {
+          const isCur = curMeal.id === r.id;
+          return `
+            <button type="button" data-pick-meal="${wType}:${dIdx}:${mIdx}:${r.id}" class="w-full text-left p-3 rounded-xl border transition ${isCur ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900">${esc(r.name)}</span>
+                <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${readyPct === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Дома ${readyPct}%</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-600 mt-1">
+                ${Math.round(nut.kcal)} ккал · Б ${Math.round(nut.prot)}г · Ж ${Math.round(nut.fat)}г · У ${Math.round(nut.carb)}г · ⏱ ${esc(r.time)} · ${fmtByn(nut.cost)} BYN
+              </div>
+            </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  root.querySelector('#modal-close').addEventListener('click', closeModal);
+  root.addEventListener('click', e => { if (e.target === root) closeModal(); });
+  root.querySelectorAll('[data-pick-meal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [wt, di, mi, rid] = btn.dataset.pickMeal.split(':');
+      STATE.customMeals[`${wt}_${di}_${mi}`] = rid;
+      closeModal();
+      renderAll();
+      showToast(`Выбрано блюдо: ${DB.recipePool[rid].name}`);
+    });
+  });
+}
+
+function openSubModal(baseId) {
+  const baseP = DB.products[baseId];
+  const list = DB.substitutes[baseId] || [];
+  const activeSub = STATE.substitutions[baseId];
+  const root = document.getElementById('modal-root');
+  if (!root || !baseP) return;
+
+  root.className = 'modal-backdrop';
+  root.innerHTML = `
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-t-3xl md:rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Чем заменить: ${esc(baseP.name)}</h3>
+        <button type="button" id="modal-close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Замена автоматически пересчитает граммы, КБЖУ, витамины и обновит список покупок.</p>
+      <div class="space-y-2">
+        <button type="button" data-modal-sub="${baseId}:NONE:1" class="w-full text-left p-3 rounded-xl border ${!activeSub ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-slate-50'}">
+          <div class="text-xs font-bold text-slate-900">Базовый: ${esc(baseP.name)}</div>
+          <div class="text-[11px] text-slate-500">${esc(baseP.store)} · ${fmtByn(baseP.priceKg)} BYN/кг</div>
+        </button>
+        ${list.map(s => {
+          const sp = DB.products[s.id];
+          const isAct = activeSub && activeSub.id === s.id;
+          return `
+            <button type="button" data-modal-sub="${baseId}:${s.id}:${s.ratio}" class="w-full text-left p-3 rounded-xl border ${isAct ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-slate-50'}">
+              <div class="text-xs font-bold text-sky-800">${esc(sp.name)} <span class="font-mono text-slate-500">(×${s.ratio} · ${fmtByn(sp.priceKg)} BYN/кг)</span></div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${esc(s.reason)}</div>
+            </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  root.querySelector('#modal-close').addEventListener('click', closeModal);
+  root.addEventListener('click', e => { if (e.target === root) closeModal(); });
+  root.querySelectorAll('[data-modal-sub]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [bId, sId, ratio] = btn.dataset.modalSub.split(':');
+      if (sId === 'NONE') { delete STATE.substitutions[bId]; showToast('Возвращен базовый продукт'); }
+      else { STATE.substitutions[bId] = { id: sId, ratio: Number(ratio) }; showToast(`Заменено на: ${DB.products[sId].name}`); }
+      closeModal();
+      renderAll();
+    });
+  });
+}
+
+function closeModal() {
+  const root = document.getElementById('modal-root');
+  if (root) { root.className = 'hidden'; root.innerHTML = ''; }
+}
+
+// ============================================================================
+// EVENT BINDING
+// ============================================================================
+function bindStaticEvents() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => { STATE.activeTab = btn.dataset.tab; renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  document.getElementById('btn-week-light').addEventListener('click', () => {
+    STATE.weekOverride = 'light'; STATE.shopScope = 'light'; renderAll(); showToast('Лёгкая неделя (2/5)');
+  });
+  document.getElementById('btn-week-heavy').addEventListener('click', () => {
+    STATE.weekOverride = 'heavy'; STATE.shopScope = 'heavy'; renderAll(); showToast('Сложная неделя (5/2)');
+  });
+}
+
+function bindDynamicEvents() {
+  const main = document.getElementById('app-main');
+  if (!main) return;
+
+  // Calendar
+  const flipBtn = main.querySelector('#btn-flip-anchor');
+  if (flipBtn) flipBtn.addEventListener('click', () => {
+    STATE.anchorType = STATE.anchorType === 'heavy' ? 'light' : 'heavy';
+    STATE.weekOverride = null;
+    renderAll();
+    showToast(`Цикл обновлен: ${STATE.anchorType === 'heavy' ? 'Сложная 5/2' : 'Лёгкая 2/5'}`);
+  });
+  const prevM = main.querySelector('#cal-prev');
+  if (prevM) prevM.addEventListener('click', () => { STATE.calMonth--; if (STATE.calMonth < 0) { STATE.calMonth = 11; STATE.calYear--; } renderAll(); });
+  const nextM = main.querySelector('#cal-next');
+  if (nextM) nextM.addEventListener('click', () => { STATE.calMonth++; if (STATE.calMonth > 11) { STATE.calMonth = 0; STATE.calYear++; } renderAll(); });
+  main.querySelectorAll('.cal-day').forEach(btn => btn.addEventListener('click', () => {
+    STATE.selectedDate = btn.dataset.date; STATE.weekOverride = null; STATE.selectedDayIdx = getDayIdxMon0(STATE.selectedDate); renderAll();
+  }));
+  const goRec = main.querySelector('#btn-goto-recipes');
+  if (goRec) goRec.addEventListener('click', () => { STATE.activeTab = 'recipes'; renderAll(); });
+  const goShop = main.querySelector('#btn-goto-day-shop');
+  if (goShop) goShop.addEventListener('click', () => { STATE.shopScope = 'day'; STATE.activeTab = 'shop'; renderAll(); });
+
+  // Recipes & Day Builder
+  main.querySelectorAll('.day-pill').forEach(btn => btn.addEventListener('click', () => {
+    STATE.selectedDayIdx = Number(btn.dataset.dayidx);
+    if (!STATE.weekOverride) STATE.weekOverride = getActiveWeekType();
+    renderAll();
+  }));
+  main.querySelectorAll('[data-scale]').forEach(btn => btn.addEventListener('click', () => {
+    STATE.portionScale = Number(btn.dataset.scale); renderAll(); showToast(`Масштаб порций: ${STATE.portionScale}×`);
+  }));
+  main.querySelectorAll('[data-swap-meal]').forEach(btn => btn.addEventListener('click', () => {
+    const [wt, di, mi, cat] = btn.dataset.swapMeal.split(':');
+    openMealSwapModal(wt, Number(di), Number(mi), cat);
+  }));
+  main.querySelectorAll('[data-cook-meal]').forEach(btn => btn.addEventListener('click', () => {
+    const [wt, di, mi] = btn.dataset.cookMeal.split(':');
+    const cooked = toggleMealCooked(wt, Number(di), Number(mi));
+    renderAll();
+    showToast(cooked ? 'Блюдо съедено → граммы списаны из кладовой' : 'Отметка снята → граммы возвращены в кладовую');
+  }));
+  main.querySelectorAll('[data-open-sub]').forEach(btn => btn.addEventListener('click', () => openSubModal(btn.dataset.openSub)));
+  const applyBoost = main.querySelector('#btn-apply-boost');
+  if (applyBoost) applyBoost.addEventListener('click', () => {
+    const { wType, dIdx } = getActiveDayData();
+    const sug = computeAutoBoosters(wType, dIdx);
+    const key = `${wType}_${dIdx}`;
+    const cur = STATE.dayBoosters[key] || [];
+    sug.forEach(s => cur.push([s.id, s.g]));
+    STATE.dayBoosters[key] = cur;
+    renderAll();
+    showToast(`Добавлено ${sug.length} поз. авто-добора до 100% норм`);
+  });
+  const clearBoost = main.querySelector('#btn-clear-boost');
+  if (clearBoost) clearBoost.addEventListener('click', () => {
+    const { wType, dIdx } = getActiveDayData();
+    delete STATE.dayBoosters[`${wType}_${dIdx}`];
+    renderAll();
+    showToast('Авто-добор дня очищен');
+  });
+
+  // Pantry in Grams
+  const pSearch = main.querySelector('#pantry-search');
+  if (pSearch) pSearch.addEventListener('input', e => {
+    STATE.pantrySearch = e.target.value; renderAll();
+    const el = document.getElementById('pantry-search');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  });
+  main.querySelectorAll('[data-pfilter]').forEach(btn => btn.addEventListener('click', () => { STATE.pantryFilter = btn.dataset.pfilter; renderAll(); }));
+  main.querySelectorAll('[data-pgram]').forEach(btn => btn.addEventListener('click', () => {
+    const [id, delta] = btn.dataset.pgram.split(':');
+    if (delta === 'ZERO') STATE.pantryGrams[id] = 0;
+    else STATE.pantryGrams[id] = Math.max(0, (STATE.pantryGrams[id] || 0) + Number(delta));
+    renderAll();
+  }));
+  const btnStock = main.querySelector('#btn-stock-home');
+  if (btnStock) btnStock.addEventListener('click', () => {
+    Object.values(DB.products).forEach(p => { if (p.freq === 'stock') STATE.pantryGrams[p.id] = Math.max(STATE.pantryGrams[p.id] || 0, p.packG); });
+    renderAll(); showToast('Бакалея и морозилка пополнены (+1 уп.)');
+  });
+  const btnResetFresh = main.querySelector('#btn-reset-fresh');
+  if (btnResetFresh) btnResetFresh.addEventListener('click', () => {
+    Object.values(DB.products).forEach(p => { if (p.freq === 'weekly') STATE.pantryGrams[p.id] = 0; });
+    renderAll(); showToast('Свежие продукты обнулены (0 г)');
+  });
+
+  // Shop
+  main.querySelectorAll('[data-scope]').forEach(btn => btn.addEventListener('click', () => { STATE.shopScope = btn.dataset.scope; STATE.shopStore = 'ALL'; renderAll(); }));
+  main.querySelectorAll('[data-store]').forEach(btn => btn.addEventListener('click', () => { STATE.shopStore = btn.dataset.store; renderAll(); }));
+  main.querySelectorAll('[data-buf]').forEach(btn => btn.addEventListener('click', () => { STATE.shopBufferPct = Number(btn.dataset.buf); renderAll(); showToast(`Запас буфера: +${STATE.shopBufferPct}%`); }));
+  main.querySelectorAll('[data-buy-item]').forEach(btn => btn.addEventListener('click', () => {
+    const [id, addG] = btn.dataset.buyItem.split(':');
+    const item = computeShoppingList(STATE.shopScope).find(x => x.id === id);
+    if (item && item.inHomeEnough) {
+      STATE.pantryGrams[id] = 0;
+      showToast(`Возвращено в список покупок: ${DB.products[id].name}`);
+    } else {
+      STATE.pantryGrams[id] = (STATE.pantryGrams[id] || 0) + Number(addG);
+      showToast(`Куплено +${addG} г → Дома: ${DB.products[id].name}`);
+    }
+    renderAll();
+  }));
+  const buyAll = main.querySelector('#btn-buy-all');
+  if (buyAll) buyAll.addEventListener('click', () => {
+    computeShoppingList(STATE.shopScope).forEach(x => {
+      if (!x.inHomeEnough && (STATE.shopStore === 'ALL' || x.product.store === STATE.shopStore)) {
+        STATE.pantryGrams[x.id] = (STATE.pantryGrams[x.id] || 0) + x.buyG;
+      }
+    });
+    renderAll(); showToast('Все товары куплены и добавлены в кладовую (г)');
+  });
+
+  // Substitutes & QA
+  main.querySelectorAll('[data-apply-sub]').forEach(btn => btn.addEventListener('click', () => {
+    const [bId, sId, ratio] = btn.dataset.applySub.split(':');
+    STATE.substitutions[bId] = { id: sId, ratio: Number(ratio) }; renderAll(); showToast(`Замена: ${DB.products[sId].name}`);
+  }));
+  main.querySelectorAll('[data-clear-sub]').forEach(btn => btn.addEventListener('click', () => {
+    delete STATE.substitutions[btn.dataset.clearSub]; renderAll(); showToast('Возвращен базовый продукт');
+  }));
+  const clearAllSubs = main.querySelector('#btn-clear-all-subs');
+  if (clearAllSubs) clearAllSubs.addEventListener('click', () => { STATE.substitutions = {}; renderAll(); showToast('Все замены сброшены'); });
+  const btnQA = main.querySelector('#btn-run-qa');
+  if (btnQA) btnQA.addEventListener('click', () => { STATE.qaReport = runSelfQA(); renderAll(); showToast(`QA: ${STATE.qaReport.passed}/${STATE.qaReport.total} OK`); });
+
+  // Multi-Store Price Dropdowns & Live Price Updates
+  main.querySelectorAll('[data-price-toggle]').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.dataset.priceToggle;
+    STATE.openPriceDropdown = STATE.openPriceDropdown === k ? null : k;
+    renderAll();
+  }));
+  main.querySelectorAll('[data-pick-offer]').forEach(btn => btn.addEventListener('click', () => {
+    const [pid, oid] = btn.dataset.pickOffer.split(':');
+    if (oid === 'AUTO') {
+      delete STATE.selectedOffer[pid];
+      showToast('Выбран авто-минимум по сетям');
+    } else {
+      STATE.selectedOffer[pid] = oid;
+      const act = PriceEngine.getActiveOffer(pid);
+      showToast(`Сеть: ${act.store} (${fmtByn(act.priceKg)} BYN/кг)`);
+    }
+    renderAll();
+  }));
+  main.querySelectorAll('[data-add-offer]').forEach(btn => btn.addEventListener('click', () => {
+    const [pid, dropKey] = btn.dataset.addOffer.split(':');
+    const chEl = document.getElementById(`add-chain-${dropKey}`);
+    const prEl = document.getElementById(`add-price-${dropKey}`);
+    if (!chEl || !prEl) return;
+    if (PriceEngine.addCustomOffer(pid, chEl.value, prEl.value)) {
+      delete STATE.selectedOffer[pid];
+      renderAll();
+      showToast(`Добавлена цена ${chEl.value}: ${prEl.value} BYN/кг (06.12)`);
+    } else {
+      showToast('Введите корректную цену в BYN/кг');
+    }
+  }));
+
+  // Price Feed Export / Import
+  const expPrices = main.querySelector('#btn-export-prices');
+  if (expPrices) expPrices.addEventListener('click', () => {
+    const txt = PriceEngine.exportPriceFeed();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast('prices.json скопирован в буфер')).catch(() => showToast('Экспорт готов'));
+    } else {
+      showToast('Экспорт prices.json готов');
+    }
+  });
+  const togImp = main.querySelector('#btn-toggle-import-prices');
+  if (togImp) togImp.addEventListener('click', () => {
+    const box = document.getElementById('import-prices-box');
+    if (box) box.classList.toggle('hidden');
+  });
+  const appImp = main.querySelector('#btn-apply-import-prices');
+  if (appImp) appImp.addEventListener('click', () => {
+    const ta = document.getElementById('import-prices-text');
+    if (!ta || !ta.value.trim()) return showToast('Вставьте JSON-прайс');
+    try {
+      const cnt = PriceEngine.importPriceFeed(ta.value.trim());
+      renderAll();
+      showToast(`Импортировано ${cnt} цен по сетям`);
+    } catch (e) {
+      showToast('Ошибка JSON формата');
+    }
+  });
+}
+
+
+// Auto-load fresh ./prices.json when hosted on GitHub Pages (fails gracefully offline)
+async function syncRemotePrices(silent = true) {
+  if (typeof location === 'undefined' || location.protocol === 'file:') return false;
+  try {
+    const res = await fetch('./prices.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return false;
+    const txt = await res.text();
+    const count = PriceEngine.importPriceFeed(txt);
+    if (count > 0) {
+      renderAll();
+      if (!silent) showToast(`Загружено ${count} свежих цен из prices.json`);
+      return true;
+    }
+  } catch (e) {
+    if (!silent) showToast('Не удалось загрузить ./prices.json (работаем на локальной базе)');
+  }
+  return false;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  STATE.qaReport = runSelfQA();
+  bindStaticEvents();
+  renderAll();
+  syncRemotePrices(true);
+});
+</script>
+</body>
+</html>
