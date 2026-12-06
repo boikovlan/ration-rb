@@ -1,0 +1,43 @@
+name: Daily Belarus Grocery Prices
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack scanner archive on first run
+        run: |
+          if [ -f belarus-price-scanner.zip ]; then
+            unzip -o belarus-price-scanner.zip
+            cp -r belarus-price-scanner/adapters belarus-price-scanner/config belarus-price-scanner/core belarus-price-scanner/tests belarus-price-scanner/requirements.txt belarus-price-scanner/run_scanner.py belarus-price-scanner/README.md .
+            rm -rf belarus-price-scanner belarus-price-scanner.zip
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Scan grocery prices
+        run: python run_scanner.py
+
+      - name: Save updated files and prices.json
+        run: |
+          git config user.name "price-scanner-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --quiet --staged || (git commit -m "Update prices $(date +%F)" && git push)
